@@ -175,15 +175,14 @@
   /* Прайс */
   .price-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
   .price-list { list-style: none; }
-  .price-list li { display: flex; align-items: baseline; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 19px; }
+  .price-list li, .extras li { display: flex; align-items: center; gap: 10px; height: 56px; border-bottom: 1px solid var(--line); font-size: 18px; line-height: 1.3; }
   .price-list li:first-child { border-top: 2px solid var(--ink); }
   .price-list .name { font-weight: 600; }
-  .price-list .leader { flex: 1; border-bottom: 2px dotted var(--line); transform: translateY(-5px); }
+  .price-list .leader { flex: 1; border-bottom: 2px dotted var(--line); transform: translateY(5px); }
   .price-list .val { font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .guarantee { display: flex; gap: 12px; margin-top: 20px; color: var(--ink); font-size: 16px; }
   .guarantee .icon { color: var(--ok); margin-top: 2px; }
   .extras ul { list-style: none; }
-  .extras li { padding: 12px 0; border-bottom: 1px solid var(--line); }
   .extras li:first-child { border-top: 2px solid var(--ink); }
 
   /* Форма */
