@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ser4eese.github.io/avtovolt24/sitemap.xml
