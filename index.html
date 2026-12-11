@@ -244,7 +244,7 @@
   .day input:checked + span .wd, .day input:checked + span .mon { color: #C8D0DC; }
   .day input:disabled + span { opacity: .4; cursor: not-allowed; border-style: dashed; }
   .day.is-today > span { border-color: var(--blue); }
-  .other-day { display: flex; }
+  .other-day { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
   .other-day .input { max-width: 240px; }
   .link-btn {
     background: none; border: 0; padding: 0; min-height: 44px; font: inherit; font-size: 16px; font-weight: 600;
@@ -534,7 +534,8 @@
         <div class="days" id="days"></div>
         <div class="other-day">
           <button type="button" class="link-btn" id="otherDayBtn">Выбрать другую дату</button>
-          <input class="input" type="date" id="otherDay" name="Дата" aria-label="Другая дата" hidden disabled>
+          <input class="input" type="date" id="otherDay" name="Дата" aria-label="Дата" hidden disabled>
+          <button type="button" class="link-btn" id="nearDaysBtn" hidden>Ближайшие дни</button>
         </div>
         <p class="msg"><svg class="icon"><use href="#i-x"/></svg>Выберите день</p>
       </fieldset>
@@ -647,19 +648,25 @@
   // Любая дата через системный календарь
   const otherDay = document.getElementById('otherDay');
   const otherDayBtn = document.getElementById('otherDayBtn');
+  const nearDaysBtn = document.getElementById('nearDaysBtn');
+  // Два режима: сетка ближайших дней или календарь, никогда оба сразу
+  function resetTime() { slotsEl.innerHTML = ''; timeField.hidden = true; }
   function closeOtherDay() {
     otherDay.hidden = otherDay.disabled = true;
     otherDay.value = '';
-    otherDayBtn.hidden = false;
+    nearDaysBtn.hidden = true;
+    otherDayBtn.hidden = daysEl.hidden = false;
   }
   otherDayBtn.addEventListener('click', () => {
     daysEl.querySelectorAll('input').forEach(r => r.checked = false);
+    resetTime();
     otherDay.min = iso(new Date());
-    otherDay.hidden = otherDay.disabled = false;
-    otherDayBtn.hidden = true;
+    daysEl.hidden = otherDayBtn.hidden = true;
+    otherDay.hidden = otherDay.disabled = nearDaysBtn.hidden = false;
     otherDay.focus();
     try { otherDay.showPicker(); } catch {}
   });
+  nearDaysBtn.addEventListener('click', () => { closeOtherDay(); resetTime(); otherDayBtn.focus(); });
   otherDay.addEventListener('change', () => {
     if (!otherDay.value || otherDay.value < otherDay.min) return;
     renderSlots(otherDay.value);
