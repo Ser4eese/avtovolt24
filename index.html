@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Автовольт 24 — Выездной автоэлектрик в Новокузнецке</title>
+<style>
+  :root {
+    --bg-main: #05070a;
+    --bg-card: #0a0f18;
+    --neon-blue: #0066ff;
+    --neon-light: #00aaff;
+    --silver: #e2e8f0;
+    --text-muted: #8b95a5;
+    --border: #1a2332;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg-main);
+    color: var(--silver); line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    background-image: radial-gradient(circle at 50% 0%, #111a2a 0%, #05070a 60%);
+  }
+
+  /* Шапка */
+  header {
+    background: rgba(5, 7, 10, 0.9);
+    backdrop-filter: blur(10px);
+    padding: 15px 24px; display: flex; justify-content: space-between;
+    align-items: center; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo-container { display: flex; flex-direction: column; }
+  .logo { font-size: 22px; font-weight: 900; letter-spacing: 1px; font-style: italic; }
+  .logo .silver { color: var(--silver); }
+  .logo .blue { color: var(--neon-blue); text-shadow: 0 0 10px rgba(0, 102, 255, 0.5); }
+  .logo-sub { font-size: 9px; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; margin-top: -2px;}
+  
+  header a.phone { 
+    color: var(--silver); text-decoration: none; font-weight: 700; font-size: 18px; 
+    display: flex; align-items: center; gap: 8px;
+  }
+  header a.phone:hover { color: var(--neon-light); text-shadow: 0 0 8px rgba(0, 170, 255, 0.6); }
+
+  /* Главный экран */
+  .hero {
+    padding: 60px 24px 40px; text-align: center;
+  }
+  .hero h1 { font-size: clamp(28px, 5vw, 42px); margin-bottom: 10px; text-transform: uppercase; font-style: italic; font-weight: 900;}
+  .hero h1 span { color: var(--neon-light); text-shadow: 0 0 15px rgba(0, 170, 255, 0.4); }
+  .hero p.subtitle { font-size: 18px; color: var(--silver); margin-bottom: 30px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;}
+  .hero p.desc { max-width: 600px; margin: 0 auto 30px; color: var(--text-muted); font-size: 16px; }
+  
+  .btn {
+    display: inline-block; 
+    background: linear-gradient(135deg, var(--neon-blue) 0%, var(--neon-light) 100%);
+    color: #fff; padding: 16px 40px; border-radius: 8px; font-weight: 800;
+    text-decoration: none; border: none; cursor: pointer; font-size: 16px;
+    text-transform: uppercase; letter-spacing: 1px;
+    transition: all 0.3s ease; box-shadow: 0 0 20px rgba(0, 102, 255, 0.3);
+  }
+  .btn:hover { box-shadow: 0 0 30px rgba(0, 170, 255, 0.6); transform: translateY(-2px); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* Проблемы (как на баннере) */
+  .problems {
+    max-width: 800px; margin: 0 auto 40px; padding: 0 24px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px;
+  }
+  .problem-item {
+    background: var(--bg-card); border: 1px solid var(--border);
+    padding: 15px 20px; border-radius: 8px; display: flex; align-items: center; gap: 15px;
+    border-left: 3px solid var(--neon-blue);
+  }
+  .problem-icon { font-size: 20px; color: var(--neon-light); }
+  .problem-item span { font-weight: 600; font-size: 14px; text-transform: uppercase; }
+
+  /* Цены */
+  .pricing {
+    max-width: 900px; margin: 0 auto 40px; padding: 0 24px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;
+  }
+  .price-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px; text-align: center; position: relative;
+    overflow: hidden;
+  }
+  .price-card::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+  }
+  .price-card h3 { color: var(--silver); font-size: 18px; margin-bottom: 10px; text-transform: uppercase; }
+  .price-card .price { color: var(--neon-light); font-size: 24px; font-weight: 900; text-shadow: 0 0 10px rgba(0, 170, 255, 0.4); }
+  
+  .guarantee-banner {
+    max-width: 900px; margin: 0 auto 50px; text-align: center;
+    background: rgba(0, 102, 255, 0.1); border: 1px solid var(--neon-blue);
+    padding: 15px; border-radius: 8px; color: var(--neon-light); font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px; box-shadow: inset 0 0 20px rgba(0, 102, 255, 0.1);
+  }
+
+  /* Доп. услуги */
+  .extras { max-width: 900px; margin: 0 auto 60px; padding: 0 24px; text-align: center; }
+  .extras h3 { color: var(--neon-light); font-size: 20px; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px;}
+  .extras-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; }
+  .extra-tag {
+    background: var(--bg-card); border: 1px solid var(--border);
+    padding: 10px 20px; border-radius: 30px; font-size: 14px;
+  }
+
+  /* Форма */
+  .booking { max-width: 600px; margin: 0 auto 60px; padding: 0 24px; }
+  .booking h2 { text-align: center; margin-bottom: 24px; font-size: 26px; color: #fff; text-transform: uppercase; font-style: italic; }
+  
+  form {
+    background: var(--bg-card); padding: 30px; border-radius: 16px;
+    border: 1px solid var(--border); display: grid; gap: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  }
+  
+  label { font-size: 13px; color: var(--text-muted); display: block; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;}
+  
+  input[type="text"], input[type="tel"], select, textarea {
+    width: 100%; padding: 14px 16px; border-radius: 8px;
+    border: 1px solid var(--border); background: #05070a; color: var(--silver);
+    font-size: 15px; font-family: inherit; transition: all 0.2s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--neon-blue); box-shadow: 0 0 10px rgba(0, 102, 255, 0.2);
+  }
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* --- КАЛЕНДАРЬ --- */
+  .calendar-container {
+    background: #05070a; border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+  }
+  .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .calendar-header button {
+    background: var(--bg-card); border: 1px solid var(--border); color: var(--silver);
+    width: 34px; height: 34px; border-radius: 8px; cursor: pointer; font-size: 16px; transition: all 0.2s;
+  }
+  .calendar-header button:hover { background: var(--neon-blue); border-color: var(--neon-blue); color: #fff;}
+  .calendar-header span { font-weight: 600; font-size: 15px; color: var(--silver); text-transform: uppercase;}
+  
+  .calendar-weekdays {
+    display: grid; grid-template-columns: repeat(7, 1fr); text-align: center;
+    font-size: 12px; color: var(--text-muted); margin-bottom: 8px; font-weight: 600;
+  }
+  .calendar-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .calendar-day {
+    aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+    border-radius: 8px; cursor: pointer; font-size: 14px;
+    background: transparent; color: var(--silver); border: 1px solid transparent; transition: all 0.2s;
+  }
+  .calendar-day:hover:not(.empty):not(.disabled) { background: #1a2332; }
+  .calendar-day.empty { cursor: default; }
+  .calendar-day.disabled { color: #333a45; cursor: not-allowed; }
+  .calendar-day.selected { 
+    background: var(--neon-blue); color: #fff; font-weight: 700; 
+    border-color: var(--neon-blue); box-shadow: 0 0 15px rgba(0, 102, 255, 0.5);
+  }
+
+  /* --- КНОПКИ ВРЕМЕНИ --- */
+  #timeSlotsContainer { display: none; margin-top: 20px; }
+  #timeSlotsContainer p { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px;}
+  
+  .time-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 10px; }
+  .time-slot {
+    background: #0f141e; border: 1px solid var(--border); color: var(--silver);
+    padding: 12px 5px; border-radius: 8px; text-align: center; cursor: pointer;
+    font-size: 15px; font-weight: 600; transition: all 0.2s ease;
+  }
+  .time-slot:hover { border-color: var(--neon-light); color: var(--neon-light); }
+  .time-slot.selected { 
+    background: var(--neon-blue); color: #fff; border-color: var(--neon-blue);
+    box-shadow: 0 0 15px rgba(0, 102, 255, 0.4);
+  }
+
+  footer { text-align: center; padding: 30px 24px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 13px; background: #020305;}
+  footer a { color: var(--neon-light); text-decoration: none; }
+  #success { display: none; background: #0a1f14; border: 1px solid #1e6b3f; color: #7ee2a8; padding: 16px; border-radius: 8px; text-align: center; }
+  #error { display: none; background: #2b0f0f; border: 1px solid #7d2e2e; color: #ffb8b8; padding: 16px; border-radius: 8px; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-container">
+    <div class="logo"><span class="silver">АВТО</span><span class="blue">ВОЛЬТ 24</span></div>
+    <div class="logo-sub">Выездной автоэлектрик</div>
+  </div>
+  <a class="phone" href="tel:+79331947710">📞 +7 (933) 194-77-10</a>
+</header>
+
+<section class="hero">
+  <h1>ВЫЕЗДНОЙ АВТОЭЛЕКТРИК <br><span>В НОВОКУЗНЕЦКЕ</span></h1>
+  <p class="subtitle">Выезд • Диагностика • Ремонт</p>
+  <p class="desc">Приеду, найду причину и решу проблему! Работаю ежедневно с 9:00 до 20:00. Оставьте заявку, и я перезвоню для уточнения деталей.</p>
+  <a href="#booking" class="btn">Записаться онлайн</a>
+</section>
+
+<!-- Проблемы (из баннера) -->
+<section class="problems">
+  <div class="problem-item"><span class="problem-icon">🔋</span> <span>Не заводится?</span></div>
+  <div class="problem-item"><span class="problem-icon">⚠️</span> <span>Горит ошибка?</span></div>
+  <div class="problem-item"><span class="problem-icon">⚡</span> <span>Садится аккумулятор?</span></div>
+  <div class="problem-item"><span class="problem-icon">💡</span> <span>Не работает свет?</span></div>
+  <div class="problem-item"><span class="problem-icon">🔌</span> <span>Проблемы с проводкой?</span></div>
+</section>
+
+<!-- Цены -->
+<section class="pricing">
+  <div class="price-card">
+    <h3>Выезд</h3>
+    <div class="price">от 1 000 ₽</div>
+  </div>
+  <div class="price-card">
+    <h3>Диагностика</h3>
+    <div class="price">от 1 500 ₽</div>
+  </div>
+  <div class="price-card">
+    <h3>Ремонт</h3>
+    <div class="price">от 1 000 ₽</div>
+  </div>
+</section>
+
+<div class="guarantee-banner">
+  🛡️ Гарантия на работы. Стоимость согласовывается до начала ремонта!
+</div>
+
+<!-- Доп услуги -->
+<section class="extras">
+  <h3>Также устанавливаю:</h3>
+  <div class="extras-grid">
+    <div class="extra-tag">Сигнализации и автозапуск</div>
+    <div class="extra-tag">Камеры заднего вида</div>
+    <div class="extra-tag">Парктроники</div>
+    <div class="extra-tag">Прошивка блоков</div>
+    <div class="extra-tag">Привязка ключей</div>
+    <div class="extra-tag">Свет и другое</div>
+  </div>
+</section>
+
+<!-- Форма записи -->
+<section class="booking" id="booking">
+  <h2>Запись на выезд</h2>
+
+  <form id="bookingForm" action="https://formspree.io/f/mgayaokz" method="POST">
+    <input type="hidden" name="_subject" value="⚡ Новая заявка — Автовольт 24">
+    <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+
+    <div>
+      <label for="name">Ваше имя *</label>
+      <input type="text" id="name" name="Имя" required placeholder="Иван">
+    </div>
+    <div>
+      <label for="phone">Телефон *</label>
+      <input type="tel" id="phone" name="Телефон" required placeholder="+7 (___) ___-__-__">
+    </div>
+    <div>
+      <label for="car">Марка и модель авто</label>
+      <input type="text" id="car" name="Авто" placeholder="Например, Lada Vesta">
+    </div>
+    <div>
+      <label for="service">Услуга</label>
+      <select id="service" name="Услуга">
+        <option>Выездная диагностика</option>
+        <option>Ремонт автоэлектрики</option>
+        <option>Ремонт генератора / стартера</option>
+        <option>Установка сигнализации</option>
+        <option>Прошивка / привязка ключей</option>
+        <option>Другое</option>
+      </select>
+    </div>
+    
+    <!-- БЛОК КАЛЕНДАРЯ -->
+    <div>
+      <label>Выберите дату и время *</label>
+      
+      <input type="hidden" id="selectedDate" name="Дата" required>
+      <input type="hidden" id="selectedTime" name="Время" required>
+      
+      <div class="calendar-container">
+        <div class="calendar-header">
+          <button type="button" id="prevMonth">&lt;</button>
+          <span id="monthYearDisplay">Декабрь 2026</span>
+          <button type="button" id="nextMonth">&gt;</button>
+        </div>
+        <div class="calendar-weekdays">
+          <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+        </div>
+        <div class="calendar-days" id="calendarDays"></div>
+      </div>
+
+      <!-- БЛОК ВРЕМЕНИ -->
+      <div id="timeSlotsContainer">
+        <p>Свободное время на <span id="displaySelectedDate" style="color:var(--neon-light); font-weight:bold;"></span>:</p>
+        <div class="time-slots" id="timeSlotsList"></div>
+      </div>
+
+    </div>
+
+    <div>
+      <label for="comment">Опишите проблему</label>
+      <textarea id="comment" name="Комментарий" placeholder="Например: не заводится утром, горит чек..."></textarea>
+    </div>
+
+    <button type="submit" class="btn" id="submitBtn">Отправить заявку</button>
+
+    <div id="success">✅ Спасибо! Заявка принята. Я свяжусь с вами в ближайшее время.</div>
+    <div id="error">❌ Ошибка отправки. Позвоните мне: <a href="tel:+79331947710" style="color:var(--neon-light)">+7 (933) 194-77-10</a></div>
+  </form>
+</section>
+
+<footer>
+  <p>Автовольт 24 · Новокузнецк, ул. Транспортная, 131 к2, бокс 23 · <a href="tel:+79331947710">+7 (933) 194-77-10</a></p>
+  <p>Режим работы: ежедневно 9:00–20:00 · Выезд по городу</p>
+  <p><a href="https://2gis.ru/novokuznetsk/geo/70000001117369117" target="_blank" rel="noopener">Наша карточка в 2ГИС</a></p>
+</footer>
+
+<script>
+  // === КАЛЕНДАРЬ ===
+  const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+  
+  let currentDate = new Date();
+  let currentMonth = currentDate.getMonth();
+  let currentYear = currentDate.getFullYear();
+
+  const monthYearDisplay = document.getElementById('monthYearDisplay');
+  const calendarDays = document.getElementById('calendarDays');
+  const prevMonthBtn = document.getElementById('prevMonth');
+  const nextMonthBtn = document.getElementById('nextMonth');
+  
+  const timeSlotsContainer = document.getElementById('timeSlotsContainer');
+  const timeSlotsList = document.getElementById('timeSlotsList');
+  const displaySelectedDate = document.getElementById('displaySelectedDate');
+  const selectedDateInput = document.getElementById('selectedDate');
+  const selectedTimeInput = document.getElementById('selectedTime');
+
+  const availableTimes = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"];
+
+  function renderCalendar() {
+    calendarDays.innerHTML = '';
+    monthYearDisplay.textContent = `${monthNames[currentMonth]} ${currentYear}`;
+
+    let firstDay = new Date(currentYear, currentMonth, 1).getDay();
+    let startDay = firstDay === 0 ? 6 : firstDay - 1; 
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+    for (let i = 0; i < startDay; i++) {
+      const emptyDiv = document.createElement('div');
+      emptyDiv.classList.add('calendar-day', 'empty');
+      calendarDays.appendChild(emptyDiv);
+    }
+
+    for (let i = 1; i <= daysInMonth; i++) {
+      const dayDiv = document.createElement('div');
+      dayDiv.classList.add('calendar-day');
+      dayDiv.textContent = i;
+
+      const dateToCheck = new Date(currentYear, currentMonth, i);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      if (dateToCheck < today) {
+        dayDiv.classList.add('disabled');
+      } else {
+        dayDiv.addEventListener('click', () => selectDate(i, dayDiv));
+      }
+      calendarDays.appendChild(dayDiv);
+    }
+  }
+
+  function selectDate(day, element) {
+    document.querySelectorAll('.calendar-day').forEach(el => el.classList.remove('selected'));
+    element.classList.add('selected');
+
+    const formattedMonth = String(currentMonth + 1).padStart(2, '0');
+    const formattedDay = String(day).padStart(2, '0');
+    selectedDateInput.value = `${currentYear}-${formattedMonth}-${formattedDay}`;
+
+    displaySelectedDate.textContent = `${formattedDay}.${formattedMonth}.${currentYear}`;
+    timeSlotsContainer.style.display = 'block';
+    selectedTimeInput.value = '';
+    renderTimeSlots();
+  }
+
+  function renderTimeSlots() {
+    timeSlotsList.innerHTML = '';
+    availableTimes.forEach(time => {
+      const timeDiv = document.createElement('div');
+      timeDiv.classList.add('time-slot');
+      timeDiv.textContent = time;
+      
+      timeDiv.addEventListener('click', () => {
+        document.querySelectorAll('.time-slot').forEach(el => el.classList.remove('selected'));
+        timeDiv.classList.add('selected');
+        selectedTimeInput.value = time;
+      });
+      timeSlotsList.appendChild(timeDiv);
+    });
+  }
+
+  prevMonthBtn.addEventListener('click', () => {
+    currentMonth--;
+    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+    renderCalendar();
+  });
+
+  nextMonthBtn.addEventListener('click', () => {
+    currentMonth++;
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    renderCalendar();
+  });
+
+  renderCalendar();
+
+  // === ОТПРАВКА ===
+  const form = document.getElementById('bookingForm');
+  const success = document.getElementById('success');
+  const errorBox = document.getElementById('error');
+  const submitBtn = document.getElementById('submitBtn');
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    success.style.display = 'none';
+    errorBox.style.display = 'none';
+
+    if (form.querySelector('[name="Телефон"]').value.replace(/\D/g, '').length < 10) {
+      alert('Укажите корректный номер телефона.');
+      return;
+    }
+
+    if (!selectedDateInput.value || !selectedTimeInput.value) {
+      alert('Пожалуйста, выберите дату и время.');
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Отправляем...';
+
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (response.ok) {
+        form.reset();
+        timeSlotsContainer.style.display = 'none';
+        document.querySelectorAll('.calendar-day').forEach(el => el.classList.remove('selected'));
+        selectedDateInput.value = '';
+        selectedTimeInput.value = '';
+        
+        success.style.display = 'block';
+        success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        errorBox.style.display = 'block';
+        errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    } catch (err) {
+      errorBox.style.display = 'block';
+      errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Отправить заявку';
+    }
+  });
+</script>
+</body>
+</html>
