@@ -34,7 +34,7 @@
       "name": "Автовольт 24",
       "description": "Выездной автоэлектрик в Новокузнецке: диагностика и ремонт автоэлектрики на месте, установка сигнализаций, камер, парктроников, прошивка блоков и привязка ключей.",
       "url": "https://ser4eese.github.io/avtovolt24/",
-      "logo": "https://ser4eese.github.io/avtovolt24/icons/icon-512.png",
+      "logo": "https://ser4eese.github.io/avtovolt24/brand/logo/symbol-512.png",
       "image": "https://ser4eese.github.io/avtovolt24/og.png",
       "telephone": "+7-933-194-77-10",
       "priceRange": "от 1000 ₽",
@@ -81,7 +81,6 @@
 <link rel="icon" href="icons/favicon.ico" sizes="48x48">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="manifest" href="icons/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -155,6 +154,7 @@
     .current { animation: none; display: none; }
     .lamp-glow { animation: none; opacity: 1; }
     .spinner { animation-duration: 1.6s; }
+    .callbar, .callbar.is-shown { transition: none; }
   }
 
   /* Секции */
@@ -315,10 +315,9 @@
     .sheet { padding: 0; border: 0; border-radius: 0; background: none; }
     .booking-aside .steps, .booking-aside > .btn { display: none; }
     .schematic { display: none; }
-    .chips { display: grid; grid-template-columns: 1fr 1fr; }
+    .chips { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; }
+    .chip { display: grid; }
     .chip > span { width: 100%; justify-content: center; text-align: center; padding: 6px 10px; line-height: 1.25; }
-    .day .mon { display: none; }
-    .day.show-mon .mon { display: block; }
     .day > span { padding: 8px 0 9px; }
     .steps { margin: 20px 0; }
     .field-row { grid-template-columns: 1fr; }
@@ -329,7 +328,9 @@
     .callbar {
       display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; gap: 8px;
       padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--page); border-top: 1px solid var(--line);
+      transform: translateY(110%); visibility: hidden; transition: transform .25s ease, visibility 0s .25s;
     }
+    .callbar.is-shown { transform: none; visibility: visible; transition: transform .25s ease; }
     .callbar .btn { flex: 1; min-height: 50px; padding: 0 12px; }
   }
 </style>
@@ -522,9 +523,9 @@
         <div class="chips">
           <label class="chip"><input type="radio" name="Услуга" value="Диагностика" checked><span>Диагностика</span></label>
           <label class="chip"><input type="radio" name="Услуга" value="Ремонт электрики"><span>Ремонт электрики</span></label>
-          <label class="chip"><input type="radio" name="Услуга" value="Генератор или стартер"><span>Генератор или стартер</span></label>
+          <label class="chip"><input type="radio" name="Услуга" value="Генератор, стартер"><span>Генератор, стартер</span></label>
           <label class="chip"><input type="radio" name="Услуга" value="Сигнализация"><span>Сигнализация</span></label>
-          <label class="chip"><input type="radio" name="Услуга" value="Прошивка или ключи"><span>Прошивка или ключи</span></label>
+          <label class="chip"><input type="radio" name="Услуга" value="Прошивка, ключи"><span>Прошивка, ключи</span></label>
           <label class="chip"><input type="radio" name="Услуга" value="Другое"><span>Другое</span></label>
         </div>
       </fieldset>
@@ -620,7 +621,7 @@
       const value = iso(d);
       const wd = i > 1 ? WD[d.getDay()] : `<span class="wd-long">${i ? 'Завтра' : 'Сегодня'}</span><span class="wd-short">${WD[d.getDay()]}</span>`;
       const label = document.createElement('label');
-      label.className = 'day' + (i === 0 ? ' is-today' : '') + (i === 0 || d.getDate() === 1 ? ' show-mon' : '');
+      label.className = i === 0 ? 'day is-today' : 'day';
       label.innerHTML = `<input type="radio" name="Дата" value="${value}"><span><span class="wd">${wd}</span><span class="num">${d.getDate()}</span><span class="mon">${MON[d.getMonth()]}</span></span>`;
       const input = label.querySelector('input');
       input.disabled = !HOURS.some(h => slotOpen(value, h));
@@ -681,6 +682,15 @@
     document.getElementById('booking').scrollIntoView();
     document.getElementById('name').focus({ preventScroll: true });
   }));
+
+  // Нижняя панель: только когда не видно ни кнопок первого экрана, ни формы
+  const callbar = document.querySelector('.callbar');
+  const callbarHiders = [document.querySelector('.hero-actions'), document.getElementById('bookingForm')];
+  const onScreen = el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+  const updateCallbar = () => callbar.classList.toggle('is-shown', !callbarHiders.some(onScreen));
+  addEventListener('scroll', updateCallbar, { passive: true });
+  addEventListener('resize', updateCallbar);
+  updateCallbar();
 
   // Маска телефона: +7 (XXX) XXX-XX-XX
   // PHONE-MASK-START
