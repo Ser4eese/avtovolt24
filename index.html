@@ -683,6 +683,16 @@
     document.getElementById('name').focus({ preventScroll: true });
   }));
 
+  // Якорные ссылки прокручивают страницу, но не пишут #booking в адрес:
+  // иначе после перезагрузки страница прыгает к форме
+  document.querySelectorAll('a[href^="#"]').forEach(link => link.addEventListener('click', e => {
+    const id = link.getAttribute('href').slice(1);
+    const target = id ? document.getElementById(id) : document.body;
+    if (!target) return;
+    e.preventDefault();
+    if (id) target.scrollIntoView(); else scrollTo({ top: 0 });
+  }));
+
   // Нижняя панель: только когда не видно ни кнопок первого экрана, ни формы
   const callbar = document.querySelector('.callbar');
   const callbarHiders = [document.querySelector('.hero-actions'), document.getElementById('bookingForm')];
