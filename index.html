@@ -81,10 +81,12 @@
 <link rel="icon" href="icons/favicon.ico" sizes="48x48">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/golos-text.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face {
+    font-family: 'Golos Text'; src: url('fonts/golos-text.woff2') format('woff2');
+    font-weight: 400 900; font-style: normal; font-display: swap;
+  }
   :root {
     --page: #EDEFF2;
     --surface: #FFFFFF;
@@ -273,7 +275,10 @@
   .btn.is-loading .spinner { display: block; }
   .btn.is-loading { pointer-events: none; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .fine { font-size: 13px; color: var(--muted); }
+  .consent { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; color: var(--muted); cursor: pointer; }
+  .consent input { flex: none; width: 22px; height: 22px; margin-top: 1px; accent-color: var(--blue); cursor: pointer; }
+  .consent a { color: var(--ink); text-underline-offset: 3px; }
+  .has-error .consent input { outline: 2px solid var(--err); outline-offset: 1px; }
 
   .status { display: none; gap: 12px; padding: 16px 18px; border-radius: 10px; font-size: 16px; }
   .status.show { display: flex; }
@@ -285,6 +290,8 @@
   /* Подвал */
   footer { border-top: 1px solid var(--line); padding: 40px 0 48px; font-size: 15px; color: var(--muted); }
   footer .wrap { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 24px; }
+  footer .legal { display: block; margin-top: 24px; font-size: 14px; }
+  footer .legal a { color: var(--muted); text-underline-offset: 3px; }
   footer strong { display: block; color: var(--ink); font-weight: 600; margin-bottom: 8px; }
   .contact { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 10px 0; color: var(--ink); text-decoration: none; font-weight: 500; }
   .contact .icon { color: var(--blue); margin-top: 1px; }
@@ -559,9 +566,16 @@
         <textarea class="input" id="comment" name="Комментарий" placeholder="Утром не заводится, на панели горит чек"></textarea>
       </div>
 
+      <div class="field" id="f-consent">
+        <label class="consent">
+          <input type="checkbox" id="consent" name="Согласие на обработку ПДн" value="Да" required aria-describedby="consent-msg">
+          <span>Даю <a href="consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a> и принимаю <a href="privacy.html" target="_blank" rel="noopener">политику их обработки</a></span>
+        </label>
+        <p class="msg" id="consent-msg"><svg class="icon"><use href="#i-x"/></svg>Без согласия я не смогу принять заявку</p>
+      </div>
+
       <div class="submit-row">
         <button type="submit" class="btn btn-primary" id="submitBtn"><span class="spinner" aria-hidden="true"></span><span class="btn-label">Отправить заявку</span></button>
-        <p class="fine">Нажимая кнопку, вы соглашаетесь, что я вам перезвоню по указанному номеру.</p>
       </div>
 
       <div class="status status-ok" id="success" role="status">
@@ -595,6 +609,7 @@
       <a class="contact" href="https://2gis.ru/novokuznetsk/geo/70000001117369117" target="_blank" rel="noopener"><svg class="icon"><use href="#i-map"/></svg><span>Мы в 2ГИС<small>Отзывы и маршрут</small></span></a>
     </div>
   </div>
+  <div class="wrap legal"><a href="privacy.html">Политика обработки персональных данных</a></div>
 </footer>
 
 <div class="callbar">
@@ -769,6 +784,7 @@
   }
   const clearErr = id => setErr(id, false);
   ['name', 'phone'].forEach(id => document.getElementById(id).addEventListener('input', () => clearErr('f-' + id)));
+  document.getElementById('consent').addEventListener('change', () => clearErr('f-consent'));
 
   function validate() {
     const bad = [
@@ -776,6 +792,7 @@
       setErr('f-phone', phoneDigits(form.elements['Телефон'].value).length !== 10) && 'phone',
       setErr('f-date', !form.querySelector('[name="Дата"]:checked') && !(otherDay.value && !otherDay.disabled && otherDay.value >= otherDay.min)) && 'days',
       setErr('f-time', !form.querySelector('[name="Время"]:checked')) && 'slots',
+      setErr('f-consent', !document.getElementById('consent').checked) && 'consent',
     ].filter(Boolean);
     if (bad.length) {
       const el = document.getElementById(bad[0]);
