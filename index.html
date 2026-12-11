@@ -18,7 +18,11 @@
 <meta property="og:title" content="Выездной автоэлектрик в Новокузнецке — Автовольт 24">
 <meta property="og:description" content="Приеду, найду причину и починю на месте. Выезд от 1 000 ₽, ежедневно 9:00–20:00.">
 <meta property="og:url" content="https://ser4eese.github.io/avtovolt24/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://ser4eese.github.io/avtovolt24/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Автовольт 24 — выездной автоэлектрик в Новокузнецке">
+<meta name="twitter:card" content="summary_large_image">
 
 <script type="application/ld+json">
 {
@@ -30,6 +34,8 @@
       "name": "Автовольт 24",
       "description": "Выездной автоэлектрик в Новокузнецке: диагностика и ремонт автоэлектрики на месте, установка сигнализаций, камер, парктроников, прошивка блоков и привязка ключей.",
       "url": "https://ser4eese.github.io/avtovolt24/",
+      "logo": "https://ser4eese.github.io/avtovolt24/icons/icon-512.png",
+      "image": "https://ser4eese.github.io/avtovolt24/og.png",
       "telephone": "+7-933-194-77-10",
       "priceRange": "от 1000 ₽",
       "currenciesAccepted": "RUB",
@@ -72,6 +78,10 @@
   ]
 }
 </script>
+<link rel="icon" href="icons/favicon.ico" sizes="48x48">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="icons/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -92,6 +102,7 @@
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { scroll-behavior: smooth; }
   body {
     font-family: 'Golos Text', system-ui, sans-serif;
@@ -107,8 +118,8 @@
   /* Шапка */
   header { border-bottom: 1px solid var(--line); background: var(--page); }
   header .wrap { display: flex; justify-content: space-between; align-items: center; min-height: 68px; gap: 16px; }
-  .logo { font-weight: 900; font-style: italic; font-size: 22px; letter-spacing: .02em; text-decoration: none; color: var(--ink); line-height: 1; }
-  .logo b { color: var(--blue); font-weight: 900; }
+  .logo { display: block; line-height: 0; }
+  .logo img { height: 34px; width: auto; }
   .head-phone { display: flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 17px; }
   .head-phone:hover { color: var(--blue); }
 
@@ -171,21 +182,29 @@
   .price-list .val { font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .guarantee { display: flex; gap: 12px; margin-top: 20px; color: var(--ink); font-size: 16px; }
   .guarantee .icon { color: var(--ok); margin-top: 2px; }
-  .extras h3 { font-size: 19px; font-weight: 700; margin-bottom: 12px; }
-  .extras ul { list-style: none; columns: 2; column-gap: 24px; }
-  .extras li { padding: 6px 0 6px 18px; position: relative; break-inside: avoid; }
-  .extras li::before { content: ''; position: absolute; left: 0; top: 16px; width: 8px; height: 2px; background: var(--wire-yellow); box-shadow: 0 0 0 1px #C99700; }
+  .extras ul { list-style: none; }
+  .extras li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .extras li:first-child { border-top: 2px solid var(--ink); }
 
   /* Форма */
   .booking-layout { display: grid; grid-template-columns: 1fr 1.6fr; gap: 48px; align-items: start; }
-  .booking-aside p { color: var(--muted); margin-bottom: 16px; }
-  .sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 32px; display: grid; gap: 26px; }
-  .field { display: grid; gap: 8px; }
+  .booking-aside { position: sticky; top: 24px; }
+  .booking-aside > p { color: var(--muted); margin-bottom: 16px; }
+  .steps { list-style: none; counter-reset: step; margin: 28px 0; display: grid; gap: 14px; }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; }
+  .steps li::before {
+    content: counter(step); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+    border: 1.5px solid var(--ink); font-weight: 700; font-size: 15px;
+  }
+  .steps b { display: block; font-weight: 600; }
+  .steps span { color: var(--muted); font-size: 15px; }
+  .sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 28px; display: grid; gap: 18px; }
+  .field { display: grid; gap: 6px; }
   .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
   .label, legend { font-size: 15px; font-weight: 600; color: var(--ink); }
   .req { color: var(--err); }
   fieldset { border: 0; display: grid; gap: 10px; min-width: 0; }
-  legend { margin-bottom: 10px; padding: 0; }
+  legend { margin-bottom: 6px; padding: 0; }
   .hint { font-size: 14px; color: var(--muted); }
 
   .input {
@@ -196,7 +215,7 @@
   .input::placeholder { color: #8892A0; }
   .input:hover { border-color: #9AA3AF; }
   .input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(31, 75, 255, .18); }
-  textarea.input { min-height: 96px; resize: vertical; }
+  textarea.input { min-height: 76px; resize: vertical; }
   .field.has-error .input { border-color: var(--err); }
   .msg { font-size: 14px; color: var(--err); display: none; align-items: center; gap: 6px; }
   .msg .icon { width: 16px; height: 16px; }
@@ -216,7 +235,7 @@
   /* Лента дат */
   .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
   .day > span {
-    display: grid; justify-items: center; align-content: center; height: 72px; border-radius: 10px;
+    display: grid; justify-items: center; align-content: center; height: 62px; border-radius: 10px;
     border: 1.5px solid var(--line); cursor: pointer; user-select: none; gap: 2px;
   }
   .day .wd { font-size: 13px; color: var(--muted); }
@@ -257,7 +276,6 @@
   .contact small { display: block; color: var(--muted); font-size: 14px; font-weight: 400; }
 
   /* Вопросы */
-  .faq { max-width: 760px; }
   .faq details { border-bottom: 1px solid var(--line); }
   .faq details:first-of-type { border-top: 2px solid var(--ink); }
   .faq summary {
@@ -286,8 +304,9 @@
     .head-phone { width: 44px; height: 44px; justify-content: center; border: 1.5px solid var(--line); border-radius: 10px; }
     .hero-actions .btn { flex: 1 1 100%; }
     .sheet { padding: 20px; border-radius: 12px; }
+    .booking-aside { position: static; }
+    .steps { margin: 20px 0; }
     .field-row { grid-template-columns: 1fr; }
-    .extras ul { columns: 1; }
     section.block { padding: 40px 0; }
     .day .wd { font-size: 11px; }
     .days { gap: 4px; }
@@ -318,7 +337,7 @@
 
 <header>
   <div class="wrap">
-    <a class="logo" href="#" aria-label="Автовольт 24, на главную">АВТО<b>ВОЛЬТ 24</b></a>
+    <a class="logo" href="#"><img src="brand/logo/logo-horizontal.svg" alt="Автовольт 24" width="185" height="34"></a>
     <a class="head-phone" href="tel:+79331947710" aria-label="Позвонить: +7 933 194-77-10">
       <svg class="icon"><use href="#i-phone"/></svg><span>+7 (933) 194-77-10</span>
     </a>
@@ -403,7 +422,7 @@
       <p class="guarantee"><svg class="icon"><use href="#i-shield"/></svg><span>Даю гарантию на работу. Цену ремонта называю до начала, без сюрпризов в конце.</span></p>
     </div>
     <div class="extras">
-      <h3>Ещё устанавливаю и настраиваю</h3>
+      <h2>Ещё делаю</h2>
       <ul>
         <li>Сигнализации и автозапуск</li>
         <li>Камеры заднего вида</li>
@@ -451,6 +470,12 @@
     <div class="booking-aside">
       <h2 id="book-title">Запись на выезд</h2>
       <p>Выберите удобное время, и я перезвоню, чтобы подтвердить. Если срочно, просто позвоните.</p>
+      <ol class="steps">
+        <li><div><b>Заявка</b><span>Вы выбираете день и время</span></div></li>
+        <li><div><b>Звонок</b><span>Перезваниваю и уточняю, что с машиной</span></div></li>
+        <li><div><b>Диагностика</b><span>Приезжаю, нахожу причину, называю цену</span></div></li>
+        <li><div><b>Ремонт</b><span>Чиню после вашего согласия, даю гарантию</span></div></li>
+      </ol>
       <a href="tel:+79331947710" class="btn btn-ghost"><svg class="icon"><use href="#i-phone"/></svg>+7 (933) 194-77-10</a>
     </div>
 
@@ -494,10 +519,9 @@
         <p class="msg"><svg class="icon"><use href="#i-x"/></svg>Выберите день</p>
       </fieldset>
 
-      <fieldset class="field" id="f-time">
+      <fieldset class="field" id="f-time" hidden>
         <legend>Время <span class="req" aria-hidden="true">*</span></legend>
         <div class="slots" id="slots"></div>
-        <p class="hint" id="slots-hint">Сначала выберите день</p>
         <p class="msg"><svg class="icon"><use href="#i-x"/></svg>Выберите время</p>
       </fieldset>
 
@@ -557,7 +581,7 @@
 
   const daysEl = document.getElementById('days');
   const slotsEl = document.getElementById('slots');
-  const slotsHint = document.getElementById('slots-hint');
+  const timeField = document.getElementById('f-time');
   const pad = n => String(n).padStart(2, '0');
   const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
@@ -586,7 +610,7 @@
 
   function renderSlots(dateIso) {
     slotsEl.innerHTML = '';
-    slotsHint.hidden = true;
+    timeField.hidden = false;
     HOURS.forEach(h => {
       const label = document.createElement('label');
       label.className = 'slot';
@@ -654,7 +678,7 @@
       if (!res.ok) throw new Error(res.status);
       form.reset();
       slotsEl.innerHTML = '';
-      slotsHint.hidden = false;
+      timeField.hidden = true;
       success.classList.add('show');
       success.scrollIntoView({ block: 'center' });
     } catch {
