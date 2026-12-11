@@ -234,7 +234,7 @@
   /* Лента дат */
   .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
   .day > span {
-    display: grid; justify-items: center; align-content: center; height: 62px; border-radius: 10px;
+    display: grid; justify-items: center; align-content: center; padding: 8px 0 11px; border-radius: 10px;
     border: 1.5px solid var(--line); cursor: pointer; user-select: none; gap: 2px;
   }
   .day .wd { font-size: 13px; color: var(--muted); }
@@ -242,6 +242,15 @@
   .day .mon { font-size: 12px; color: var(--muted); }
   .day input:checked + span .wd, .day input:checked + span .mon { color: #C8D0DC; }
   .day input:disabled + span { opacity: .4; cursor: not-allowed; border-style: dashed; }
+  .day.is-today > span { border-color: var(--blue); }
+  .other-day { display: flex; }
+  .other-day .input { max-width: 240px; }
+  .link-btn {
+    background: none; border: 0; padding: 0; min-height: 44px; font: inherit; font-size: 16px; font-weight: 600;
+    color: var(--blue); cursor: pointer; text-decoration: underline; text-underline-offset: 4px;
+  }
+  .link-btn:hover { color: var(--blue-dark); }
+  .wd-short { display: none; }
 
   .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
   .slot > span {
@@ -307,7 +316,8 @@
     .steps { margin: 20px 0; }
     .field-row { grid-template-columns: 1fr; }
     section.block { padding: 40px 0; }
-    .day .wd { font-size: 11px; }
+    .wd-long { display: none; }
+    .wd-short { display: inline; }
     .days { gap: 4px; }
     .callbar {
       display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; gap: 8px;
@@ -497,7 +507,7 @@
 
       <div class="field">
         <label class="label" for="car">Марка и модель</label>
-        <input class="input" type="text" id="car" name="Авто" placeholder="Например, Lada Vesta 2019">
+        <input class="input" type="text" id="car" name="Авто" placeholder="Lada Vesta 2019">
       </div>
 
       <fieldset>
@@ -515,6 +525,10 @@
       <fieldset class="field" id="f-date">
         <legend>День <span class="req" aria-hidden="true">*</span></legend>
         <div class="days" id="days"></div>
+        <div class="other-day">
+          <button type="button" class="link-btn" id="otherDayBtn">Другой день</button>
+          <input class="input" type="date" id="otherDay" name="Дата" aria-label="Другой день" hidden disabled>
+        </div>
         <p class="msg"><svg class="icon"><use href="#i-x"/></svg>Выберите день</p>
       </fieldset>
 
@@ -526,7 +540,7 @@
 
       <div class="field">
         <label class="label" for="comment">Что случилось</label>
-        <textarea class="input" id="comment" name="Комментарий" placeholder="Например: утром не заводится, на панели горит чек"></textarea>
+        <textarea class="input" id="comment" name="Комментарий" placeholder="Утром не заводится, на панели горит чек"></textarea>
       </div>
 
       <div class="submit-row">
@@ -596,13 +610,13 @@
     for (let i = 0; i < DAYS_AHEAD; i++) {
       const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
       const value = iso(d);
-      const wd = i === 0 ? 'Сегодня' : i === 1 ? 'Завтра' : WD[d.getDay()];
+      const wd = i > 1 ? WD[d.getDay()] : `<span class="wd-long">${i ? 'Завтра' : 'Сегодня'}</span><span class="wd-short">${WD[d.getDay()]}</span>`;
       const label = document.createElement('label');
-      label.className = 'day';
+      label.className = i === 0 ? 'day is-today' : 'day';
       label.innerHTML = `<input type="radio" name="Дата" value="${value}"><span><span class="wd">${wd}</span><span class="num">${d.getDate()}</span><span class="mon">${MON[d.getMonth()]}</span></span>`;
       const input = label.querySelector('input');
       input.disabled = !HOURS.some(h => slotOpen(value, h));
-      input.addEventListener('change', () => { renderSlots(value); clearErr('f-date'); });
+      input.addEventListener('change', () => { closeOtherDay(); renderSlots(value); clearErr('f-date'); });
       daysEl.appendChild(label);
     }
   }
@@ -622,6 +636,28 @@
   }
 
   renderDays();
+
+  // Любая дата через системный календарь
+  const otherDay = document.getElementById('otherDay');
+  const otherDayBtn = document.getElementById('otherDayBtn');
+  function closeOtherDay() {
+    otherDay.hidden = otherDay.disabled = true;
+    otherDay.value = '';
+    otherDayBtn.hidden = false;
+  }
+  otherDayBtn.addEventListener('click', () => {
+    daysEl.querySelectorAll('input').forEach(r => r.checked = false);
+    otherDay.min = iso(new Date());
+    otherDay.hidden = otherDay.disabled = false;
+    otherDayBtn.hidden = true;
+    otherDay.focus();
+    try { otherDay.showPicker(); } catch {}
+  });
+  otherDay.addEventListener('change', () => {
+    if (!otherDay.value || otherDay.value < otherDay.min) return;
+    renderSlots(otherDay.value);
+    clearErr('f-date');
+  });
 
   // Симптом → в комментарий
   const comment = document.getElementById('comment');
@@ -653,7 +689,7 @@
     const bad = [
       setErr('f-name', !form.elements['Имя'].value.trim()) && 'name',
       setErr('f-phone', form.elements['Телефон'].value.replace(/\D/g, '').length < 10) && 'phone',
-      setErr('f-date', !form.querySelector('[name="Дата"]:checked')) && 'days',
+      setErr('f-date', !form.querySelector('[name="Дата"]:checked') && !(otherDay.value && !otherDay.disabled && otherDay.value >= otherDay.min)) && 'days',
       setErr('f-time', !form.querySelector('[name="Время"]:checked')) && 'slots',
     ].filter(Boolean);
     if (bad.length) {
@@ -676,6 +712,7 @@
       const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
       if (!res.ok) throw new Error(res.status);
       form.reset();
+      closeOtherDay();
       slotsEl.innerHTML = '';
       timeField.hidden = true;
       success.classList.add('show');
