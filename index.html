@@ -187,7 +187,7 @@
 
   /* Форма */
   .booking-layout { display: grid; grid-template-columns: 1fr 1.6fr; gap: 48px; align-items: start; }
-  .booking-aside { position: sticky; top: 24px; }
+  @media (min-width: 861px) { .booking-aside { position: sticky; top: 24px; } }
   .booking-aside > p { color: var(--muted); margin-bottom: 16px; }
   .steps { list-style: none; counter-reset: step; margin: 28px 0; display: grid; gap: 14px; }
   .steps li { counter-increment: step; display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; }
@@ -233,6 +233,7 @@
 
   /* Лента дат */
   .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .day { display: grid; position: relative; }
   .day > span {
     display: grid; justify-items: center; align-content: center; padding: 8px 0 11px; border-radius: 10px;
     border: 1.5px solid var(--line); cursor: pointer; user-select: none; gap: 2px;
@@ -311,8 +312,14 @@
     .head-phone span { display: none; }
     .head-phone { width: 44px; height: 44px; justify-content: center; border: 1.5px solid var(--line); border-radius: 10px; }
     .hero-actions .btn { flex: 1 1 100%; }
-    .sheet { padding: 20px; border-radius: 12px; }
-    .booking-aside { position: static; }
+    .sheet { padding: 0; border: 0; border-radius: 0; background: none; }
+    .booking-aside .steps, .booking-aside > .btn { display: none; }
+    .schematic { display: none; }
+    .chips { display: grid; grid-template-columns: 1fr 1fr; }
+    .chip > span { width: 100%; justify-content: center; text-align: center; padding: 6px 10px; line-height: 1.25; }
+    .day .mon { display: none; }
+    .day.show-mon .mon { display: block; }
+    .day > span { padding: 8px 0 9px; }
     .steps { margin: 20px 0; }
     .field-row { grid-template-columns: 1fr; }
     section.block { padding: 40px 0; }
@@ -500,8 +507,8 @@
         </div>
         <div class="field" id="f-phone">
           <label class="label" for="phone">Телефон <span class="req" aria-hidden="true">*</span></label>
-          <input class="input" type="tel" id="phone" name="Телефон" required autocomplete="tel" inputmode="tel" placeholder="+7 900 000-00-00" aria-describedby="phone-msg">
-          <p class="msg" id="phone-msg"><svg class="icon"><use href="#i-x"/></svg>Нужен номер из 10–11 цифр</p>
+          <input class="input" type="tel" id="phone" name="Телефон" required autocomplete="tel" inputmode="tel" placeholder="+7 (900) 000-00-00" maxlength="18" aria-describedby="phone-msg">
+          <p class="msg" id="phone-msg"><svg class="icon"><use href="#i-x"/></svg>Введите номер полностью: +7 (900) 000-00-00</p>
         </div>
       </div>
 
@@ -612,7 +619,7 @@
       const value = iso(d);
       const wd = i > 1 ? WD[d.getDay()] : `<span class="wd-long">${i ? 'Завтра' : 'Сегодня'}</span><span class="wd-short">${WD[d.getDay()]}</span>`;
       const label = document.createElement('label');
-      label.className = i === 0 ? 'day is-today' : 'day';
+      label.className = 'day' + (i === 0 ? ' is-today' : '') + (i === 0 || d.getDate() === 1 ? ' show-mon' : '');
       label.innerHTML = `<input type="radio" name="Дата" value="${value}"><span><span class="wd">${wd}</span><span class="num">${d.getDate()}</span><span class="mon">${MON[d.getMonth()]}</span></span>`;
       const input = label.querySelector('input');
       input.disabled = !HOURS.some(h => slotOpen(value, h));
@@ -668,6 +675,50 @@
     document.getElementById('name').focus({ preventScroll: true });
   }));
 
+  // Маска телефона: +7 (XXX) XXX-XX-XX
+  // PHONE-MASK-START
+  function phoneDigits(v) {
+    let d = v.replace(/\D/g, '');
+    if (d[0] === '7' || d[0] === '8') d = d.slice(1);
+    return d.slice(0, 10);
+  }
+  function formatPhone(d) {
+    if (!d) return '';
+    let s = '+7 (' + d.slice(0, 3);
+    if (d.length > 3) s += ') ' + d.slice(3, 6);
+    if (d.length > 6) s += '-' + d.slice(6, 8);
+    if (d.length > 8) s += '-' + d.slice(8, 10);
+    return s;
+  }
+  // Позиция курсора после n-й цифры номера (без кода страны)
+  function caretAfter(s, n) {
+    if (!n) return Math.min(s.length, 4);
+    for (let i = 3, c = 0; i < s.length; i++) if (/\d/.test(s[i]) && ++c === n) return i + 1;
+    return s.length;
+  }
+  // PHONE-MASK-END
+  const phone = document.getElementById('phone');
+  function applyPhone(d, n) {
+    phone.value = formatPhone(d);
+    const p = caretAfter(phone.value, n);
+    phone.setSelectionRange(p, p);
+  }
+  phone.addEventListener('input', () => {
+    const n = phoneDigits(phone.value.slice(0, phone.selectionStart)).length;
+    applyPhone(phoneDigits(phone.value), n);
+  });
+  phone.addEventListener('keydown', e => {
+    const p = phone.selectionStart;
+    if (e.key !== 'Backspace' || p !== phone.selectionEnd || p === 0 || /\d/.test(phone.value[p - 1])) return;
+    // Backspace на скобке, пробеле или дефисе стирает цифру перед ним
+    e.preventDefault();
+    const n = phoneDigits(phone.value.slice(0, p)).length;
+    if (!n) return;
+    const d = phoneDigits(phone.value);
+    applyPhone(d.slice(0, n - 1) + d.slice(n), n - 1);
+    clearErr('f-phone');
+  });
+
   // Валидация и отправка
   const form = document.getElementById('bookingForm');
   const btn = document.getElementById('submitBtn');
@@ -688,7 +739,7 @@
   function validate() {
     const bad = [
       setErr('f-name', !form.elements['Имя'].value.trim()) && 'name',
-      setErr('f-phone', form.elements['Телефон'].value.replace(/\D/g, '').length < 10) && 'phone',
+      setErr('f-phone', phoneDigits(form.elements['Телефон'].value).length !== 10) && 'phone',
       setErr('f-date', !form.querySelector('[name="Дата"]:checked') && !(otherDay.value && !otherDay.disabled && otherDay.value >= otherDay.min)) && 'days',
       setErr('f-time', !form.querySelector('[name="Время"]:checked')) && 'slots',
     ].filter(Boolean);
