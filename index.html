@@ -193,6 +193,20 @@
   .slides::-webkit-scrollbar { display: none; }
   .slides img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; }
   .slides img { cursor: zoom-in; }
+  .done { margin: auto; width: min(420px, calc(100vw - 32px)); padding: 32px 28px 24px; border: 0; border-radius: 20px; background: #fff; color: var(--ink); text-align: center; box-shadow: 0 24px 60px rgba(20, 8, 12, .35); }
+  .done:focus { outline: none; }
+  .done::backdrop { background: rgba(20, 8, 12, .55); backdrop-filter: blur(2px); }
+  .done[open] { animation: done-in .3s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes done-in { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+  .done-mark { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; background: #E6F4EC; color: var(--ok); }
+  .done-mark .icon { width: 32px; height: 32px; margin: 0; }
+  .done h2 { font-size: 24px; margin-bottom: 8px; }
+  .done p { color: var(--muted); font-size: 16px; line-height: 1.5; }
+  .done-day { margin: 16px 0 4px; padding: 10px 14px; border-radius: 12px; background: var(--page); font-weight: 600; color: var(--ink) !important; }
+  .done .btn { width: 100%; margin-top: 20px; }
+  .done-call { display: inline-block; margin-top: 14px; font-size: 15px; color: var(--muted); }
+  .done-call a { color: var(--accent); font-weight: 700; white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { .done[open] { animation: none; } }
   .viewer { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #0C0508; color: #fff; }
   .viewer::backdrop { background: rgba(10, 4, 7, .94); }
   .viewer-strip { display: flex; width: 100%; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
@@ -443,6 +457,14 @@
 </style>
 </head>
 <body>
+<dialog class="done" aria-labelledby="done-title" tabindex="-1">
+  <div class="done-mark"><svg class="icon"><use href="#i-check"/></svg></div>
+  <h2 id="done-title">Заявка отправлена</h2>
+  <p>Перезвоню в течение часа в рабочее время и предложу удобное время.</p>
+  <p class="done-day" id="done-day" hidden></p>
+  <button type="button" class="btn btn-primary" id="done-ok">Хорошо</button>
+  <span class="done-call">Срочно? <a href="tel:+79331947710">+7 (933) 194-77-10</a></span>
+</dialog>
 <dialog class="viewer" aria-label="Фото из сервиса">
   <div class="viewer-strip"></div>
   <p class="viewer-count"></p>
@@ -737,11 +759,6 @@
         <p class="hint">Перезвоню в течение часа в рабочее время и предложу удобное время</p>
       </div>
 
-      <div class="status status-ok" id="success" role="status">
-        <svg class="icon"><use href="#i-check"/></svg>
-        <div><strong>Заявка отправлена</strong>Перезвоню в течение часа в рабочее время и предложу удобное время.
-        </div>
-      </div>
       <div class="status status-err" id="error" role="alert">
         <svg class="icon"><use href="#i-x"/></svg>
         <div><strong>Заявка не отправилась</strong><span id="error-text">Проверьте интернет и попробуйте ещё раз.</span>
@@ -966,7 +983,9 @@
   const form = document.getElementById('bookingForm');
   const btn = document.getElementById('submitBtn');
   const btnLabel = btn.querySelector('.btn-label');
-  const success = document.getElementById('success');
+  const done = document.querySelector('.done');
+  document.getElementById('done-ok').addEventListener('click', () => done.close());
+  done.addEventListener('click', e => { if (e.target === done) done.close(); });
   const errorBox = document.getElementById('error');
 
   // Обезличенная статистика для утреннего письма: без cookies, без IP, без содержимого полей.
@@ -1019,7 +1038,6 @@
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (btn.classList.contains('is-loading')) return;  // Enter во время отправки
-    success.classList.remove('show');
     errorBox.classList.remove('show');
     track('submit');
     if (!validate()) { track('submit_invalid'); return; }
@@ -1047,9 +1065,13 @@
       }
       if (!res.ok) throw new Error(res.status === 429 ? 'limit' : 'server');
       track('sent');
+      const day = val('Дата');
+      const dayEl = document.getElementById('done-day');
+      dayEl.textContent = day ? 'Вы выбрали: ' + new Date(day + 'T12:00:00+07:00').toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Novokuznetsk' }) : '';
+      dayEl.hidden = !day;
       form.reset();
-      success.classList.add('show');
-      success.scrollIntoView({ block: 'center' });
+      done.showModal();
+      done.focus(); // фокус на само окно, без рамки на «Хорошо»; Tab ведёт к кнопке
     } catch (err) {
       track('send_error');
       document.getElementById('error-text').textContent =
