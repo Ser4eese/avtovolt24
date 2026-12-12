@@ -594,6 +594,7 @@
       <fieldset class="field" id="f-date">
         <legend>День <span class="req" aria-hidden="true">*</span></legend>
         <div class="days" id="days"></div>
+        <p class="section-note" id="noDays" hidden>Свободных дней на ближайшие две недели нет. Позвоните, договоримся.</p>
         <p class="msg"><svg class="icon"><use href="#i-x"/></svg>Выберите день</p>
       </fieldset>
 
@@ -728,6 +729,23 @@
   }
 
   renderDays();
+
+  // Дни, где у мастера всё занято (смена, выходной), убираем из сетки
+  async function loadDays() {
+    try {
+      const res = await fetch('/api/days');
+      if (!res.ok) return;
+      const { busy } = await res.json();
+      daysEl.querySelectorAll('input').forEach(i => {
+        const b = busy[i.value] || [];
+        if (!HOURS.every(h => b.includes(h) || !slotOpen(i.value, h))) return;
+        if (i.checked) timeField.hidden = true;
+        i.closest('label').remove();
+      });
+      document.getElementById('noDays').hidden = !!daysEl.querySelector('input');
+    } catch {}  // календарь недоступен: показываем все дни
+  }
+  loadDays();
 
   // Симптом → в комментарий
   const comment = document.getElementById('comment');

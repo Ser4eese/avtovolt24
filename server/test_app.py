@@ -131,6 +131,15 @@ assert MAIL[-1][1].startswith('⚠') and 'НЕ добавлена' in MAIL[-1][2
 assert call('GET', f'/api/slots?date={day}')[0] == 503
 DOWN.clear()
 
+# --- сетка дней: «выходной» на весь день попадает в занятые все часы ---
+off = datetime.now(app.TZ).date() + timedelta(days=5)
+CAL.append((app.day_bounds(off)[0], app.day_bounds(off)[1], 'Выходной'))
+app._days_cache[1] = None
+st, days = call('GET', '/api/days')[:2]
+assert st == 200 and days['busy'][off.isoformat()] == app.HOURS, days
+assert call('GET', '/api/days', origin='https://evil.example')[0] == 403
+CAL.pop()
+
 # --- статистика: событие считается один раз за просмотр, мусор отклоняется, боты помечаются ---
 def beacon(body, ctype='text/plain;charset=UTF-8', ua='Mozilla/5.0'):
     req = urllib.request.Request(base + '/api/event', data=json.dumps(body).encode(), method='POST',

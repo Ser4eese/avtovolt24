@@ -228,6 +228,31 @@ def get_busy(d, fresh=False):
     return busy
 
 
+def busy_days():
+    """Занятые часы на все дни записи одним запросом к календарю (для сетки дней на сайте)."""
+    today = datetime.now(TZ).date()
+    days = [today + timedelta(days=i) for i in range(MAX_DAYS + 1)]
+    events = calendar_events(day_bounds(days[0])[0], day_bounds(days[-1])[1])
+    now = time.monotonic()
+    busy = {d: busy_slots(d, events) for d in days}
+    with _cache_lock:
+        _cache.update({d: (now, b) for d, b in busy.items()})
+    return {d.isoformat(): b for d, b in busy.items() if b}
+
+
+_days_cache = [0.0, None]
+
+
+def get_busy_days():
+    with _cache_lock:
+        if _days_cache[1] is not None and time.monotonic() - _days_cache[0] < CACHE_TTL:
+            return _days_cache[1]
+    res = busy_days()
+    with _cache_lock:
+        _days_cache[:] = [time.monotonic(), res]
+    return res
+
+
 def ical_escape(s):
     return s.replace('\\', '\\\\').replace(';', '\\;').replace(',', '\\,').replace('\r', '').replace('\n', '\\n')
 
@@ -484,10 +509,16 @@ class Handler(BaseHTTPRequestHandler):
         u = urllib.parse.urlsplit(self.path)
         if u.path == '/api/health':
             return self.reply(200, {'ok': True})
-        if u.path != '/api/slots':
+        if u.path not in ('/api/slots', '/api/days'):
             return self.reply(404, {'error': 'not_found'})
         if self.foreign():
             return self.reply(403, {'error': 'origin'})
+        if u.path == '/api/days':
+            try:
+                return self.reply(200, {'busy': get_busy_days()})
+            except CalendarError as e:
+                log(f'календарь: {e}')
+                return self.reply(503, {'error': 'calendar'})
         d = parse_date(urllib.parse.parse_qs(u.query).get('date', [''])[0])
         today = datetime.now(TZ).date()
         if not d or not today <= d <= today + timedelta(days=MAX_DAYS):
