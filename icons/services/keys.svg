@@ -1,4 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t"><title id="t">Свет, сигнализации, ключи</title><rect x="40" y="40" width="96" height="136" rx="28" fill="none" stroke="#8E2A3B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="88" cy="88" r="14" fill="#F2C14E"/>
-<path d="M72 132h32" fill="none" stroke="#8E2A3B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M136 128h80M184 128v28M208 128v20" fill="none" stroke="#8E2A3B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t"><title id="t">Свет, сигнализации, ключи</title>
+<rect x="40" y="48" width="104" height="160" rx="36" fill="#8E2A3B"/>
+<circle cx="92" cy="96" r="18" fill="#F2C14E"/>
+<path d="M84 96l8-8 8 8M84 96h16" fill="none" stroke="#5E1726" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="92" cy="144" r="14" fill="#FBF3E4"/>
+<rect x="76" y="172" width="32" height="10" rx="5" fill="#5E1726"/>
+<path d="M144 112h88v32h-16v20h-16v-20h-12v14h-16v-14h-28z" fill="#F2C14E"/>
+<rect x="144" y="122" width="72" height="8" rx="4" fill="#D9A62E"/></svg>

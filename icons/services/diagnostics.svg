@@ -1,3 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t"><title id="t">Диагностика</title><rect x="40" y="56" width="176" height="128" rx="20" fill="none" stroke="#8E2A3B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M64 128h32l16-32 24 64 16-32h40" fill="none" stroke="#F2C14E" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M104 208h48M128 184v24" fill="none" stroke="#8E2A3B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t"><title id="t">Диагностика</title>
+<rect x="56" y="32" width="120" height="176" rx="20" fill="#8E2A3B"/>
+<rect x="72" y="52" width="88" height="72" rx="8" fill="#FBF3E4"/>
+<path d="M80 96h16l10-22 16 40 10-18h20" fill="none" stroke="#8E2A3B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="72" y="140" width="24" height="16" rx="5" fill="#F2C14E"/><rect x="104" y="140" width="24" height="16" rx="5" fill="#F2C14E"/><rect x="136" y="140" width="24" height="16" rx="5" fill="#F2C14E"/>
+<rect x="72" y="166" width="88" height="12" rx="6" fill="#5E1726"/>
+<path d="M116 208v16c0 12 8 16 20 16h36c12 0 20-6 20-18v-30" fill="none" stroke="#5E1726" stroke-width="10" stroke-linecap="round"/>
+<rect x="176" y="164" width="32" height="28" rx="6" fill="#F2C14E"/>
+<rect x="182" y="152" width="20" height="14" rx="3" fill="#D9A62E"/></svg>

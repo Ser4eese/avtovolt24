@@ -1,3 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t"><title id="t">Автоэлектрика</title><rect x="40" y="80" width="176" height="120" rx="20" fill="none" stroke="#8E2A3B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M72 80V60h32v20M152 80V60h32v20" fill="none" stroke="#8E2A3B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M136 104l-32 48h28l-12 32 36-52h-28z" fill="#F2C14E" stroke="#F2C14E" stroke-width="6" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t"><title id="t">Автоэлектрика</title>
+<rect x="56" y="60" width="40" height="24" rx="6" fill="#F2C14E"/>
+<rect x="160" y="60" width="40" height="24" rx="6" fill="#F2C14E"/>
+<rect x="32" y="76" width="192" height="140" rx="20" fill="#8E2A3B"/>
+<rect x="32" y="76" width="192" height="36" rx="20" fill="#5E1726"/>
+<rect x="32" y="96" width="192" height="16" fill="#5E1726"/>
+<path d="M66 94h20M76 84v20M170 94h20" stroke="#FBF3E4" stroke-width="7" stroke-linecap="round"/>
+<path d="M140 124l-40 52h30l-14 36 44-58h-30z" fill="#F2C14E"/></svg>

@@ -1,2 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t"><title id="t">ТО и кондиционер</title><path d="M96 40c0 0-48 60-48 100a48 48 0 0 0 96 0c0-40-48-100-48-100z" fill="#F2C14E" stroke="#F2C14E" stroke-width="6" stroke-linejoin="round"/>
-<path d="M184 96v120M132 126l104 60M132 186l104-60M168 104l16 12 16-12M168 208l16-12 16 12" fill="none" stroke="#8E2A3B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t"><title id="t">ТО и кондиционер</title>
+<path d="M40 120h120l24 24v64a12 12 0 0 1-12 12H52a12 12 0 0 1-12-12z" fill="#8E2A3B"/>
+<rect x="40" y="148" width="144" height="12" fill="#5E1726"/>
+<rect x="64" y="100" width="40" height="22" rx="6" fill="#5E1726"/>
+<path d="M176 140l48-40 8 10-44 44z" fill="#8E2A3B"/>
+<path d="M54 120c0-22 18-40 40-40h20" fill="none" stroke="#5E1726" stroke-width="12" stroke-linecap="round"/>
+<path d="M228 132c0 0-14 18-14 28a14 14 0 0 0 28 0c0-10-14-28-14-28z" fill="#F2C14E"/>
+<path d="M84 186h56" stroke="#F2C14E" stroke-width="10" stroke-linecap="round"/></svg>

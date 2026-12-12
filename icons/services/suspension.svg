@@ -1,4 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t"><title id="t">Ходовая и сход-развал</title><circle cx="128" cy="168" r="56" fill="none" stroke="#8E2A3B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="128" cy="168" r="20" fill="#F2C14E"/>
-<path d="M88 32h80M96 48l64 12-64 12 64 12-64 12" fill="none" stroke="#8E2A3B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M128 96v52" fill="none" stroke="#8E2A3B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t"><title id="t">Ходовая и сход-развал</title>
+<rect x="112" y="24" width="32" height="96" rx="6" fill="#F2C14E"/>
+<rect x="100" y="112" width="56" height="104" rx="12" fill="#8E2A3B"/>
+<rect x="100" y="132" width="56" height="10" fill="#5E1726"/>
+<circle cx="128" cy="232" r="14" fill="none" stroke="#5E1726" stroke-width="10"/>
+<circle cx="128" cy="24" r="14" fill="none" stroke="#5E1726" stroke-width="10"/>
+<g fill="none" stroke="#5E1726" stroke-width="8" stroke-linecap="round">
+<path d="M76 52L180 68M76 84L180 100M76 116L180 132M76 148L180 164M76 180L180 180"/></g>
+<g fill="none" stroke="#D9A62E" stroke-width="12" stroke-linecap="round">
+<path d="M180 52L76 84M180 84L76 116M180 116L76 148M180 148L76 180"/></g></svg>
