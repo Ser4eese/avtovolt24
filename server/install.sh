@@ -28,7 +28,7 @@ NOTIFY_TO=
 HEALTH_TO=
 # Адрес сайта, с которого принимаем заявки; домен .рф писать в punycode, без слэша в конце
 # (punycode: python3 -c "print('автовольт24.рф'.encode('idna').decode())")
-ALLOWED_ORIGINS=https://
+ALLOWED_ORIGINS=https://xn--24-6kcia8ctb7ae3i.xn--p1ai
 RETENTION_DAYS=365
 PORT=8787
 EOF
