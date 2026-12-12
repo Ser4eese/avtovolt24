@@ -246,20 +246,6 @@
   .day input:checked + span .wd, .day input:checked + span .mon { color: #C8D0DC; }
   .day input:disabled + span { opacity: .4; cursor: not-allowed; border-style: dashed; }
   .day.is-today > span { border-color: var(--blue); }
-  .other-day { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-  .other-day .input {
-    width: 100%; max-width: 240px; min-width: 0; text-align: left;
-    -webkit-appearance: none; appearance: none; padding-right: 44px;
-    background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2314202E' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") no-repeat right 14px center;
-  }
-  .other-day .input::-webkit-calendar-picker-indicator { opacity: 0; position: absolute; right: 0; top: 0; width: 44px; height: 100%; cursor: pointer; }
-  .other-day .input::-webkit-date-and-time-value { text-align: left; }
-  .other-day { position: relative; }
-  .link-btn {
-    background: none; border: 0; padding: 0; min-height: 44px; font: inherit; font-size: 16px; font-weight: 600;
-    color: var(--blue); cursor: pointer; text-decoration: underline; text-underline-offset: 4px;
-  }
-  .link-btn:hover { color: var(--blue-dark); }
   .wd-short { display: none; }
 
   .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
@@ -553,11 +539,6 @@
       <fieldset class="field" id="f-date">
         <legend>День <span class="req" aria-hidden="true">*</span></legend>
         <div class="days" id="days"></div>
-        <div class="other-day">
-          <button type="button" class="link-btn" id="otherDayBtn">Выбрать другую дату</button>
-          <input class="input" type="date" id="otherDay" name="Дата" aria-label="Дата" hidden disabled>
-          <button type="button" class="link-btn" id="nearDaysBtn" hidden>Ближайшие дни</button>
-        </div>
         <p class="msg"><svg class="icon"><use href="#i-x"/></svg>Выберите день</p>
       </fieldset>
 
@@ -653,7 +634,7 @@
       label.innerHTML = `<input type="radio" name="Дата" value="${value}"><span><span class="wd">${wd}</span><span class="num">${d.getDate()}</span><span class="mon">${MON[d.getMonth()]}</span></span>`;
       const input = label.querySelector('input');
       input.disabled = !HOURS.some(h => slotOpen(value, h));
-      input.addEventListener('change', () => { closeOtherDay(); renderSlots(value); clearErr('f-date'); });
+      input.addEventListener('change', () => { renderSlots(value); clearErr('f-date'); });
       daysEl.appendChild(label);
     }
   }
@@ -673,34 +654,6 @@
   }
 
   renderDays();
-
-  // Любая дата через системный календарь
-  const otherDay = document.getElementById('otherDay');
-  const otherDayBtn = document.getElementById('otherDayBtn');
-  const nearDaysBtn = document.getElementById('nearDaysBtn');
-  // Два режима: сетка ближайших дней или календарь, никогда оба сразу
-  function resetTime() { slotsEl.innerHTML = ''; timeField.hidden = true; }
-  function closeOtherDay() {
-    otherDay.hidden = otherDay.disabled = true;
-    otherDay.value = '';
-    nearDaysBtn.hidden = true;
-    otherDayBtn.hidden = daysEl.hidden = false;
-  }
-  otherDayBtn.addEventListener('click', () => {
-    daysEl.querySelectorAll('input').forEach(r => r.checked = false);
-    resetTime();
-    otherDay.min = iso(new Date());
-    daysEl.hidden = otherDayBtn.hidden = true;
-    otherDay.hidden = otherDay.disabled = nearDaysBtn.hidden = false;
-    otherDay.focus();
-    try { otherDay.showPicker(); } catch {}
-  });
-  nearDaysBtn.addEventListener('click', () => { closeOtherDay(); resetTime(); otherDayBtn.focus(); });
-  otherDay.addEventListener('change', () => {
-    if (!otherDay.value || otherDay.value < otherDay.min) return;
-    renderSlots(otherDay.value);
-    clearErr('f-date');
-  });
 
   // Симптом → в комментарий
   const comment = document.getElementById('comment');
@@ -798,7 +751,7 @@
     const bad = [
       setErr('f-name', !form.elements['Имя'].value.trim()) && 'name',
       setErr('f-phone', phoneDigits(form.elements['Телефон'].value).length !== 10) && 'phone',
-      setErr('f-date', !form.querySelector('[name="Дата"]:checked') && !(otherDay.value && !otherDay.disabled && otherDay.value >= otherDay.min)) && 'days',
+      setErr('f-date', !form.querySelector('[name="Дата"]:checked')) && 'days',
       setErr('f-time', !form.querySelector('[name="Время"]:checked')) && 'slots',
       setErr('f-consent', !document.getElementById('consent').checked) && 'consent',
     ].filter(Boolean);
@@ -822,7 +775,6 @@
       const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
       if (!res.ok) throw new Error(res.status);
       form.reset();
-      closeOtherDay();
       slotsEl.innerHTML = '';
       timeField.hidden = true;
       success.classList.add('show');
