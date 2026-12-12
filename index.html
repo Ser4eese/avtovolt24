@@ -502,8 +502,7 @@
       <a href="tel:+79331947710" class="btn btn-ghost"><svg class="icon"><use href="#i-phone"/></svg>+7 (933) 194-77-10</a>
     </div>
 
-    <form id="bookingForm" class="sheet" action="https://formspree.io/f/mgayaokz" method="POST" novalidate>
-      <input type="hidden" name="_subject" value="Новая заявка — Автовольт 24">
+    <form id="bookingForm" class="sheet" novalidate>
       <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
 
       <div class="field-row">
@@ -545,7 +544,7 @@
       <fieldset class="field" id="f-time" hidden>
         <legend>Время <span class="req" aria-hidden="true">*</span></legend>
         <div class="slots" id="slots"></div>
-        <p class="msg"><svg class="icon"><use href="#i-x"/></svg>Выберите время</p>
+        <p class="msg"><svg class="icon"><use href="#i-x"/></svg><span id="time-msg">Выберите время</span></p>
       </fieldset>
 
       <div class="field">
@@ -571,7 +570,7 @@
       </div>
       <div class="status status-err" id="error" role="alert">
         <svg class="icon"><use href="#i-x"/></svg>
-        <div><strong>Заявка не отправилась</strong>Проверьте интернет и попробуйте ещё раз или позвоните: <a href="tel:+79331947710">+7 (933) 194-77-10</a></div>
+        <div><strong>Заявка не отправилась</strong><span id="error-text">Проверьте интернет и попробуйте ещё раз</span> или позвоните: <a href="tel:+79331947710">+7 (933) 194-77-10</a></div>
       </div>
     </form>
   </div>
@@ -651,6 +650,21 @@
       input.addEventListener('change', () => clearErr('f-time'));
       slotsEl.appendChild(label);
     });
+    loadBusy(dateIso);
+  }
+
+  // Занятое время берём из календаря мастера; сервер всё равно перепроверит при записи
+  let busyReq = 0;
+  async function loadBusy(dateIso) {
+    const req = ++busyReq;
+    try {
+      const res = await fetch(`/api/slots?date=${dateIso}`);
+      if (!res.ok || req !== busyReq) return;
+      const { busy } = await res.json();
+      slotsEl.querySelectorAll('input').forEach(i => {
+        if (busy.includes(i.value)) { i.disabled = true; i.checked = false; }
+      });
+    } catch {}  // календарь недоступен: показываем все слоты
   }
 
   renderDays();
@@ -738,6 +752,7 @@
 
   function setErr(id, bad) {
     const f = document.getElementById(id);
+    if (id === 'f-time' && !bad) document.getElementById('time-msg').textContent = 'Выберите время';
     f.classList.toggle('has-error', bad);
     const input = f.querySelector('.input');
     if (input) input.setAttribute('aria-invalid', bad);
@@ -772,14 +787,34 @@
     btn.classList.add('is-loading');
     btnLabel.textContent = 'Отправляю';
     try {
-      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-      if (!res.ok) throw new Error(res.status);
+      const val = name => (form.elements[name]?.value || '').trim();
+      const res = await fetch('/api/booking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: val('Имя'), phone: val('Телефон'), car: val('Авто'), service: val('Услуга'),
+          date: val('Дата'), time: val('Время'), problem: val('Комментарий'),
+          consent: document.getElementById('consent').checked, website: val('_gotcha'),
+        }),
+      });
+      if (res.status === 409) {
+        // Пока заполняли, это время заняли
+        document.getElementById('time-msg').textContent = 'Это время уже заняли, выберите другое';
+        setErr('f-time', true);
+        loadBusy(val('Дата'));
+        document.getElementById('f-time').scrollIntoView({ block: 'center' });
+        return;
+      }
+      if (!res.ok) throw new Error(res.status === 429 ? 'limit' : res.status);
       form.reset();
       slotsEl.innerHTML = '';
       timeField.hidden = true;
       success.classList.add('show');
       success.scrollIntoView({ block: 'center' });
-    } catch {
+    } catch (err) {
+      document.getElementById('error-text').textContent = err.message === 'limit'
+        ? 'Сегодня с этого номера уже были заявки'
+        : 'Проверьте интернет и попробуйте ещё раз';
       errorBox.classList.add('show');
       errorBox.scrollIntoView({ block: 'center' });
     } finally {

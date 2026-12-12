@@ -26,8 +26,9 @@ SMTP_PASSWORD=
 NOTIFY_TO=
 # Короткая сводка «сервер жив» без данных клиентов; можно пусто или тот же SMTP_USER
 HEALTH_TO=
-# Сайт, с которого принимаем заявки (через запятую, без слэша в конце)
-ALLOWED_ORIGINS=https://ser4eese.github.io
+# Адрес сайта, с которого принимаем заявки; домен .рф писать в punycode, без слэша в конце
+# (punycode: python3 -c "print('автовольт24.рф'.encode('idna').decode())")
+ALLOWED_ORIGINS=https://
 RETENTION_DAYS=365
 PORT=8787
 EOF
@@ -110,10 +111,10 @@ EOF
 systemctl daemon-reload
 systemctl enable --now avtovolt-morning.timer
 systemctl enable avtovolt.service
-if grep -qE '^(CALDAV_URL|SMTP_PASSWORD|NOTIFY_TO)=$' /etc/avtovolt/env; then
+if grep -qE '^(CALDAV_URL|SMTP_PASSWORD|NOTIFY_TO|ALLOWED_ORIGINS=https://)=?$' /etc/avtovolt/env; then
   echo "Сервис включён в автозапуск, но не запущен: сначала заполните /etc/avtovolt/env, потом  systemctl restart avtovolt"
 else
   systemctl restart avtovolt.service
   sleep 1
-  curl -fsS http://127.0.0.1:"$(grep -oP '^PORT=\K\d+' /etc/avtovolt/env || echo 8787)"/api/health && echo "  <- API работает"
+  curl -fsS http://127.0.0.1:"$(grep -oP '^PORT=\K\d+' /etc/avtovolt/env || echo 8787)"/api/health && echo "  <- API работает" || echo "API не ответил, смотрите: journalctl -u avtovolt -n 30"
 fi

@@ -1,0 +1,29 @@
+# Сайт и API Автовольт 24. deploy.sh подставляет домен (punycode) вместо __DOMAIN__
+# и кладёт файл в /etc/caddy/avtovolt.caddy; основной Caddyfile его импортирует.
+www.__DOMAIN__ {
+	redir https://__DOMAIN__{uri} permanent
+}
+
+__DOMAIN__ {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	handle /api/* {
+		request_body {
+			max_size 16KB
+		}
+		reverse_proxy 127.0.0.1:8787
+	}
+
+	handle {
+		root * /var/www/avtovolt
+		file_server
+	}
+}

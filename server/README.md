@@ -14,33 +14,27 @@
 
 Тело заявки: `name, phone, car, service, date, time, problem, consent (true), website (ловушка, пусто)`.
 
-## Установка
+## Установка и обновление
+
+Всё ставится с Мака одной командой из корня репозитория (сайт, бэкенд, Caddy):
 
 ```bash
-# с Мака
-scp -r server root@<сервер>:/root/avtovolt-src
-# на сервере
-sudo bash /root/avtovolt-src/install.sh          # ставит, включает автозапуск
-sudo nano /etc/avtovolt/env                       # вписать CALDAV_USER и CALDAV_PASSWORD
-sudo bash -c 'set -a; . /etc/avtovolt/env; python3 /opt/avtovolt/app.py calendars'   # узнать CALDAV_URL
-sudo nano /etc/avtovolt/env                       # дописать остальное
-sudo systemctl restart avtovolt && curl -s 127.0.0.1:8787/api/health
+./deploy.sh root@<IP сервера> автовольт24.рф
 ```
 
-Обновление кода: скопировать папку заново и снова `sudo bash install.sh` (файл с переменными не перезаписывается).
+Перед первым запуском:
+1. A-записи `автовольт24.рф` и `www.автовольт24.рф` указывают на IP сервера (сначала DNS, потом deploy: иначе Let's Encrypt банит имя на час).
+2. После первого deploy заполнить на сервере `/etc/avtovolt/env`:
+   ```bash
+   nano /etc/avtovolt/env    # CALDAV_USER, CALDAV_PASSWORD
+   bash -c 'set -a; . /etc/avtovolt/env; python3 /opt/avtovolt/app.py calendars'   # покажет CALDAV_URL
+   nano /etc/avtovolt/env    # остальное
+   systemctl restart avtovolt && curl -s 127.0.0.1:8787/api/health
+   ```
 
-## Caddy
-
-Добавить в `/etc/caddy/Caddyfile` и `systemctl reload caddy`. Для домена `.рф` писать адрес в punycode.
-
-```
-api.<домен> {
-	request_body {
-		max_size 16KB
-	}
-	reverse_proxy 127.0.0.1:8787
-}
-```
+`deploy.sh` выкладывает сайт в `/var/www/avtovolt`, бэкенд в `/opt/avtovolt`, конфиг Caddy в `/etc/caddy/avtovolt.caddy`
+(основной Caddyfile получает строку `import`; если проверка Caddy не прошла, всё возвращается как было).
+Файл с переменными deploy не трогает.
 
 ## После перезагрузки
 
