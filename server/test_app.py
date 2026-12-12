@@ -184,6 +184,7 @@ def beacon(body, ctype='text/plain;charset=UTF-8', ua='Mozilla/5.0'):
 v1, v2 = 'a' * 16, 'b' * 16
 assert beacon({'e': 'view', 'v': v1}) == 204
 assert beacon({'e': 'view', 'v': v1}) == 204          # повтор с той же страницы не считается
+assert beacon({'e': 'view', 'v': 'c' * 16}) == 204    # тот же человек открыл страницу снова: не считается
 assert beacon({'e': 'view', 'v': v2}, ua='Googlebot/2.1') == 204
 assert beacon({'e': 'f_phone', 'v': v1}, ctype='application/json') == 204
 assert beacon({'e': 'drop_table', 'v': v1}) == 400    # только известные события
@@ -212,8 +213,8 @@ assert 'записей' in HTML[-2] and '<script' not in HTML[-2]  # из кал
 (to1, subj1, text1), (to2, subj2, text2) = MAIL[-2:]
 assert to1 == 'master@x' and 'не попали в календарь' in text1 and '9000000004' in text1 and subj1.startswith('⚠')
 assert to2 == 'me@x' and 'Удалено старых заявок: 2' in text2 and '+7' not in text2
-assert 'Открыли страницу: 7' in text1 and 'Нажали на номер телефона: 1' in text1 and 'Заявка ушла: 1' in text1
-assert 'Заходов на сайт ' in text2 and ': 7' in text2
+assert 'Посетителей: 7' in text1 and 'Нажали на номер телефона: 1' in text1 and 'Заявка ушла: 1' in text1
+assert 'Посетителей ' in text2 and ': 7' in text2
 
 def refuse(uid):
     raise app.CalendarError('DELETE -> HTTP 500')

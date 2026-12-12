@@ -10,6 +10,7 @@
 """
 import base64
 import hashlib
+import hmac
 import html
 import ipaddress
 import json
@@ -448,6 +449,21 @@ _ev = {'day': None, 'total': 0, 'ip': {}}
 _ev_lock = threading.Lock()
 
 
+_vkey = {'day': None, 'key': b''}
+
+
+def visitor(ip, ua):
+    """Один человек за сутки = один посетитель. Ключ живёт только в памяти и меняется каждые сутки,
+    так что хеш нельзя связать между днями и не восстановить IP. ponytail: после рестарта днём
+    тот же человек посчитается ещё раз."""
+    day = datetime.now(TZ).date()
+    with _ev_lock:
+        if _vkey['day'] != day:
+            _vkey.update(day=day, key=secrets.token_bytes(32))
+        key = _vkey['key']
+    return hmac.new(key, f'{ip}|{ua}'.encode(), hashlib.sha256).hexdigest()[:16]
+
+
 def event_allowed(ip):
     """Флуд с одного адреса не забивает дневной лимит. ponytail: счётчики в памяти, после рестарта с нуля."""
     day = datetime.now(TZ).date()
@@ -471,7 +487,7 @@ def track(name, visit=None):
 def funnel(stats, day):
     g = stats.get
     return [f'Сайт вчера, {fmt_day(day)}:',
-            f'  Открыли страницу: {g("view", 0)}',
+            f'  Посетителей: {g("view", 0)}',
             f'  Нажали на номер телефона: {g("call", 0)}',
             f'  Долистали до записи: {g("booking_seen", 0)}',
             f'  Начали заполнять форму: {g("form_start", 0)}',
@@ -479,7 +495,7 @@ def funnel(stats, day):
             f' · время {g("f_time", 0)} · согласие {g("f_consent", 0)}',
             f'  Нажали «Отправить»: {g("submit", 0)} (не прошли проверку полей: {g("submit_invalid", 0)})',
             f'  Заявка ушла: {g("sent", 0)} (время уже заняли: {g("taken", 0)}, ошибка отправки: {g("send_error", 0)})',
-            f'  Боты: заходов {g("view_bot", 0)}, попались в ловушку формы {g("honeypot", 0)},'
+            f'  Боты: {g("view_bot", 0)}, попались в ловушку формы {g("honeypot", 0)},'
             f' упёрлись в лимит заявок {g("limit", 0)}',
             '  (боты без JavaScript, например поисковые роботы, сюда не попадают)']
 
@@ -674,8 +690,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(400, {'error': 'event'})
             if name == 'view' and BOT_UA.search(self.headers.get('User-Agent') or ''):
                 name = 'view_bot'
-            if event_allowed(self.client_ip()):
-                track(name, visit)
+            ip = self.client_ip()
+            if event_allowed(ip):
+                track(name, visitor(ip, self.headers.get('User-Agent') or ''))
             return self.reply(204, {})
         self.reply(*book(data, self.client_ip()))
 
@@ -770,23 +787,23 @@ def morning(stats_day=None):
         extra += mail_section('Не попали в календарь', [(f'{fmt_day(date.fromisoformat(d))}, {t}', f'{s_}, {n}, {p_}')
                                                         for d, t, s_, n, p_ in lost], 'Если уже внесли вручную, не обращайте внимания')
     extra += f'<div style="margin-top:20px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B7684">Сайт за {fmt_day(yday)}</div>'
-    extra += mail_tiles([(g('view', 0), 'заходов'), (g('call', 0), 'нажали на номер'), (new, 'заявок')])
+    extra += mail_tiles([(g('view', 0), 'посетителей'), (g('call', 0), 'нажали на номер'), (new, 'заявок')])
     extra += mail_section('Как шли к записи', [
         ('Долистали до записи', g('booking_seen', 0)), ('Начали заполнять форму', g('form_start', 0)),
         ('Заполнили имя / телефон', f"{g('f_name', 0)} / {g('f_phone', 0)}"),
         ('Выбрали день / время', f"{g('f_day', 0)} / {g('f_time', 0)}"), ('Отметили согласие', g('f_consent', 0)),
         ('Нажали «Отправить»', g('submit', 0)), ('Не прошли проверку полей', g('submit_invalid', 0)),
         ('Заявка ушла', g('sent', 0)), ('Время уже заняли', g('taken', 0)), ('Ошибка отправки', g('send_error', 0))])
-    extra += mail_section('Боты', [('Заходов', g('view_bot', 0)), ('Попались в ловушку формы', g('honeypot', 0)),
+    extra += mail_section('Боты', [('Ботов', g('view_bot', 0)), ('Попались в ловушку формы', g('honeypot', 0)),
                                    ('Упёрлись в лимит заявок', g('limit', 0))], 'Боты без JavaScript сюда не попадают')
     send_mail(CFG['NOTIFY_TO'], f"{'⚠ ' * bool(problems)}Автовольт 24, {fmt_day(today)}: записей {count}", '\n'.join(lines),
               mail_html(title, f'Сервер: {status}', warn='; '.join(problems), extra=extra))
     if CFG.get('HEALTH_TO'):  # короткая сводка без данных клиентов
         send_mail(CFG['HEALTH_TO'], f"{'⚠ ' if problems else ''}Автовольт 24: {status}",
-                  f'Сервер: {status}\nЗаявок {fmt_day(yday)}: {new}\nЗаходов на сайт {fmt_day(yday)}: {g("view", 0)}'
+                  f'Сервер: {status}\nЗаявок {fmt_day(yday)}: {new}\nПосетителей {fmt_day(yday)}: {g("view", 0)}'
                   f'\nУдалено старых заявок: {deleted}',
                   mail_html('Сервер записи', status, warn='; '.join(problems),
-                            extra=mail_tiles([(new, f'заявок {fmt_day(yday)}'), (g('view', 0), f'заходов {fmt_day(yday)}'), (deleted, 'удалено старых')])))
+                            extra=mail_tiles([(new, f'заявок {fmt_day(yday)}'), (g('view', 0), f'посетителей {fmt_day(yday)}'), (deleted, 'удалено старых')])))
 
 
 if __name__ == '__main__':
