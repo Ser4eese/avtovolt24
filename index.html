@@ -123,6 +123,12 @@
   header { border-bottom: 1px solid var(--line); background: var(--page); }
   header .wrap { display: flex; justify-content: space-between; align-items: center; min-height: 68px; gap: 16px; }
   .logo { display: block; line-height: 0; }
+  .head-msg { display: flex; gap: 8px; }
+  .head-msg a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-weight: 600; font-size: 15px; text-decoration: none; transition: border-color .15s; }
+  .head-msg a:hover { border-color: var(--ink); }
+  .head-msg a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .head-msg img { border-radius: 6px; }
+  @media (max-width: 560px) { .head-msg a { padding: 0; width: 40px; justify-content: center; } .head-msg span { display: none; } }
   .logo img { height: 34px; width: auto; }
 
   /* Первый экран */
@@ -461,6 +467,10 @@
 <header>
   <div class="wrap">
     <a class="logo" href="#"><img src="brand/logo/logo-horizontal.svg?v=2" alt="Автовольт 24" width="185" height="34"></a>
+    <nav class="head-msg" aria-label="Написать">
+      <a href="https://max.ru/u/f9LHodD0cOKDA5FxwcKwiQdON6rwBulzHUfPq-6qDVKP1CBAsLZLSGiXCaI" target="_blank" rel="noopener"><img src="icons/max.png" alt="" width="22" height="22"><span>MAX</span></a>
+      <a href="https://wa.me/79331947710" target="_blank" rel="noopener"><img src="icons/whatsapp.svg" alt="" width="22" height="22"><span>WhatsApp</span></a>
+    </nav>
   </div>
 </header>
 
