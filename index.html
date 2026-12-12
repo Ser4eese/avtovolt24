@@ -195,6 +195,18 @@
   .slides { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; aspect-ratio: 4 / 5; border-radius: 20px; scrollbar-width: none; background: rgba(255,255,255,.06); }
   .slides::-webkit-scrollbar { display: none; }
   .slides img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; }
+  .slides img { cursor: zoom-in; }
+  .viewer { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #0C0508; color: #fff; }
+  .viewer::backdrop { background: rgba(10, 4, 7, .94); }
+  .viewer-strip { display: flex; width: 100%; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .viewer-strip::-webkit-scrollbar { display: none; }
+  .viewer-strip img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: contain; scroll-snap-align: start; padding: 56px 16px; }
+  .viewer .slide-nav { opacity: 1; }
+  .viewer-close { position: absolute; top: 12px; right: 12px; width: 48px; height: 48px; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
+  .viewer-close:hover { background: rgba(255,255,255,.22); }
+  .viewer-close:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .viewer-close svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+  .viewer-count { position: absolute; top: 24px; left: 20px; font-size: 15px; color: rgba(255,255,255,.75); font-variant-numeric: tabular-nums; }
   .slides:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   .slide-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; border: 0; display: grid; place-items: center;
     background: rgba(20, 10, 14, .55); backdrop-filter: blur(4px); color: #fff; cursor: pointer; transition: background .15s; }
@@ -453,6 +465,13 @@
 </style>
 </head>
 <body>
+<dialog class="viewer" aria-label="Фото из сервиса">
+  <div class="viewer-strip"></div>
+  <p class="viewer-count"></p>
+  <button type="button" class="viewer-close" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button type="button" class="slide-nav prev" aria-label="Предыдущее фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button type="button" class="slide-nav next" aria-label="Следующее фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</dialog>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
@@ -1006,6 +1025,26 @@
     const ticks = [...document.querySelectorAll('.ticks span')];
     box.addEventListener('scroll', () => ticks.forEach((t, i) => t.classList.toggle('on', i === cur())), { passive: true });
     start();
+
+    // Фото на весь экран
+    const dlg = document.querySelector('.viewer'), strip = dlg.querySelector('.viewer-strip'), count = dlg.querySelector('.viewer-count');
+    [...box.children].forEach(img => { const c = img.cloneNode(); c.removeAttribute('fetchpriority'); c.loading = 'lazy'; strip.append(c); });
+    const vcur = () => Math.round(strip.scrollLeft / strip.clientWidth);
+    const vgo = i => strip.scrollTo({ left: ((i + n) % n) * strip.clientWidth });
+    const label = () => { count.textContent = `${vcur() + 1} из ${n}`; };
+    strip.addEventListener('scroll', label, { passive: true });
+    box.addEventListener('click', e => {
+      if (e.target.tagName !== 'IMG') return;
+      clearTimeout(timer);
+      dlg.showModal();
+      strip.scrollLeft = cur() * strip.clientWidth; label();
+    });
+    dlg.addEventListener('close', () => { go(vcur()); start(); });
+    dlg.addEventListener('click', e => { if (e.target === dlg || e.target === strip) dlg.close(); });
+    dlg.querySelector('.viewer-close').addEventListener('click', () => dlg.close());
+    dlg.querySelector('.prev').addEventListener('click', () => vgo(vcur() - 1));
+    dlg.querySelector('.next').addEventListener('click', () => vgo(vcur() + 1));
+    dlg.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') vgo(vcur() - 1); if (e.key === 'ArrowRight') vgo(vcur() + 1); });
   })();
 
   // Валидация и отправка
