@@ -1,0 +1,554 @@
+#!/usr/bin/env python3
+"""Автовольт 24: заявки с сайта -> Яндекс Календарь (CalDAV) + письмо мастеру.
+
+Команды:
+  app.py serve      HTTP API на 127.0.0.1:$PORT (снаружи его закрывает Caddy)
+  app.py morning    утреннее письмо: выезды на сегодня + состояние сервера; чистка старых заявок
+  app.py calendars  календари аккаунта с их CALDAV_URL (нужны только CALDAV_USER и CALDAV_PASSWORD)
+
+Только стандартная библиотека, Python 3.10+.
+"""
+import base64
+import hashlib
+import json
+import os
+import re
+import secrets
+import smtplib
+import sqlite3
+import sys
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+import xml.etree.ElementTree as ET
+from contextlib import closing
+from datetime import date, datetime, timedelta, timezone
+from email.message import EmailMessage
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from zoneinfo import ZoneInfo
+
+TZ = ZoneInfo('Asia/Novokuznetsk')
+HOURS = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00']  # как на сайте
+SLOT = timedelta(minutes=60)   # длительность выезда
+LEAD = timedelta(minutes=60)   # на сегодня: не раньше чем через час
+MAX_DAYS = 13                  # запись на ближайшие 14 дней (сегодня + 13), как на сайте
+SERVICES = {'Диагностика', 'Ремонт электрики', 'Генератор, стартер', 'Сигнализация', 'Прошивка, ключи', 'Другое'}
+PER_DAY_LIMIT = 2              # заявок в сутки с одного IP или номера
+MAX_BODY = 16 * 1024
+CACHE_TTL = 60                 # секунд держим занятые слоты дня, чтобы не дёргать календарь
+SMTP_HOST, SMTP_PORT = 'smtp.yandex.ru', 465
+CALDAV_ROOT = 'https://caldav.yandex.ru/'
+MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']
+
+REQUIRED = ['CALDAV_URL', 'CALDAV_USER', 'CALDAV_PASSWORD', 'SMTP_USER', 'SMTP_PASSWORD', 'NOTIFY_TO', 'ALLOWED_ORIGINS']
+CFG = {}
+
+
+def log(msg):
+    print(msg, file=sys.stderr, flush=True)
+
+
+def load_config(need=REQUIRED):
+    missing = [k for k in need if not os.environ.get(k)]
+    if missing:
+        sys.exit('Не заданы переменные окружения: ' + ', '.join(missing))
+    CFG.update({k: os.environ.get(k, '') for k in REQUIRED + ['HEALTH_TO']})
+    CFG['ORIGINS'] = {o.strip().rstrip('/') for o in CFG['ALLOWED_ORIGINS'].split(',') if o.strip()}
+    CFG['RETENTION_DAYS'] = int(os.environ.get('RETENTION_DAYS') or 365)
+    CFG['DB_PATH'] = os.environ.get('DB_PATH') or '/var/lib/avtovolt/bookings.db'
+    CFG['PORT'] = int(os.environ.get('PORT') or 8787)
+
+
+# ---------- время ----------
+
+def slot_start(d, hhmm):
+    h, m = map(int, hhmm.split(':'))
+    return datetime(d.year, d.month, d.day, h, m, tzinfo=TZ)
+
+
+def day_bounds(d):
+    start = datetime(d.year, d.month, d.day, tzinfo=TZ)
+    return start, start + timedelta(days=1)
+
+
+def fmt_day(d):
+    return f'{d.day} {MONTHS[d.month - 1]}'
+
+
+def utc_stamp(dt=None):
+    return (dt or datetime.now(timezone.utc)).astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S')
+
+
+def ical_utc(dt):
+    return dt.astimezone(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+
+
+def parse_date(s):
+    if not isinstance(s, str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', s):
+        return None
+    try:
+        return date.fromisoformat(s)
+    except ValueError:
+        return None
+
+
+# ---------- CalDAV ----------
+
+class CalendarError(Exception):
+    pass
+
+
+def dav(method, url, body=None, headers=None, depth=None):
+    auth = base64.b64encode(f"{CFG['CALDAV_USER']}:{CFG['CALDAV_PASSWORD']}".encode()).decode()
+    h = {'Authorization': 'Basic ' + auth, **(headers or {})}
+    if depth is not None:
+        h['Depth'] = str(depth)
+    if isinstance(body, str):
+        body = body.encode()
+        h.setdefault('Content-Type', 'application/xml; charset=utf-8')
+    req = urllib.request.Request(url, data=body, method=method, headers=h)
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            return r.read()
+    except urllib.error.HTTPError as e:
+        raise CalendarError(f'{method} -> HTTP {e.code}') from None
+    except OSError as e:
+        raise CalendarError(f'{method} -> {e}') from None
+
+
+REPORT_XML = '''<?xml version="1.0" encoding="utf-8"?>
+<C:calendar-query xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav">
+ <D:prop><C:calendar-data><C:expand start="{s}" end="{e}"/></C:calendar-data></D:prop>
+ <C:filter><C:comp-filter name="VCALENDAR"><C:comp-filter name="VEVENT">
+  <C:time-range start="{s}" end="{e}"/>
+ </C:comp-filter></C:comp-filter></C:filter>
+</C:calendar-query>'''
+
+
+def calendar_events(start, end):
+    """События календаря, пересекающие [start, end): список (начало, конец, название)."""
+    s, e = ical_utc(start), ical_utc(end)
+    body = dav('REPORT', CFG['CALDAV_URL'], REPORT_XML.format(s=s, e=e), depth=1)
+    events = []
+    for node in ET.fromstring(body).iter('{urn:ietf:params:xml:ns:caldav}calendar-data'):
+        events += parse_events(node.text or '')
+    # ponytail: повторяющиеся события разворачивает сервер (<C:expand>); если он этого не сделает,
+    # повтор займёт только свой первый день. Разбирать RRULE самим, если такое всплывёт.
+    return [ev for ev in events if ev[0] < end and ev[1] > start]
+
+
+def unescape(s):
+    return re.sub(r'\\(.)', lambda m: '\n' if m.group(1) in 'nN' else m.group(1), s)
+
+
+def parse_dt(params, value):
+    if 'VALUE=DATE' in params.upper() and 'DATE-TIME' not in params.upper() or re.fullmatch(r'\d{8}', value):
+        return datetime.strptime(value[:8], '%Y%m%d').replace(tzinfo=TZ), True
+    if value.endswith('Z'):
+        return datetime.strptime(value, '%Y%m%dT%H%M%SZ').replace(tzinfo=timezone.utc), False
+    tz = TZ  # без часового пояса или с нестандартным TZID (Outlook) считаем местным временем
+    m = re.search(r'TZID="?([^;:"]+)', params)
+    if m:
+        try:
+            tz = ZoneInfo(m.group(1))
+        except (KeyError, ValueError):
+            pass
+    return datetime.strptime(value[:15], '%Y%m%dT%H%M%S').replace(tzinfo=tz), False
+
+
+def parse_duration(v):
+    m = re.fullmatch(r'P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?', v)
+    if not m:
+        return None
+    w, d, h, mi, s = (int(x or 0) for x in m.groups())
+    return timedelta(weeks=w, days=d, hours=h, minutes=mi, seconds=s)
+
+
+def finish_event(p):
+    if p.get('STATUS', ('', ''))[1].upper() == 'CANCELLED' or p.get('TRANSP', ('', ''))[1].upper() == 'TRANSPARENT':
+        return None  # отменено или помечено «свободен»
+    if 'DTSTART' not in p:
+        return None
+    start, all_day = parse_dt(*p['DTSTART'])
+    dur = parse_duration(p['DURATION'][1]) if 'DURATION' in p else None
+    if 'DTEND' in p:
+        end = parse_dt(*p['DTEND'])[0]
+    elif dur:
+        end = start + dur
+    else:
+        end = start + (timedelta(days=1) if all_day else SLOT)
+    return start, end, unescape(p.get('SUMMARY', ('', ''))[1])
+
+
+def parse_events(ics):
+    events, stack, cur = [], [], None
+    for line in re.sub(r'\r?\n[ \t]', '', ics).splitlines():
+        name, _, value = line.partition(':')
+        key, _, params = name.partition(';')
+        key = key.upper()
+        if key == 'BEGIN':
+            stack.append(value.strip().upper())
+            if stack[-1] == 'VEVENT':
+                cur = {}
+        elif key == 'END':
+            if stack and stack[-1] == 'VEVENT' and cur is not None:
+                try:
+                    ev = finish_event(cur)
+                except ValueError as e:
+                    log(f'не разобрал событие: {e}')
+                    ev = None
+                if ev:
+                    events.append(ev)
+                cur = None
+            if stack:
+                stack.pop()
+        elif cur is not None and stack and stack[-1] == 'VEVENT':  # VALARM и VTIMEZONE внутри не трогаем
+            cur[key] = (params, value)
+    return events
+
+
+def busy_slots(d, events):
+    return [t for t in HOURS if any(s < slot_start(d, t) + SLOT and e > slot_start(d, t) for s, e, _ in events)]
+
+
+_cache, _cache_lock = {}, threading.Lock()
+
+
+def get_busy(d, fresh=False):
+    with _cache_lock:
+        hit = _cache.get(d)
+        if hit and not fresh and time.monotonic() - hit[0] < CACHE_TTL:
+            return hit[1]
+    busy = busy_slots(d, calendar_events(*day_bounds(d)))
+    with _cache_lock:
+        _cache[d] = (time.monotonic(), busy)
+    return busy
+
+
+def ical_escape(s):
+    return s.replace('\\', '\\\\').replace(';', '\\;').replace(',', '\\,').replace('\r', '').replace('\n', '\\n')
+
+
+def fold(line):
+    out, cur = [], ''
+    for ch in line:
+        if len((cur + ch).encode()) > 75:
+            out.append(cur)
+            cur = ' ' + ch
+        else:
+            cur += ch
+    out.append(cur)
+    return '\r\n'.join(out)
+
+
+def describe(b):
+    parts = [f"Телефон: {b['phone']}", b['car'] and f"Авто: {b['car']}",
+             b['problem'] and f"Что случилось: {b['problem']}", 'Заявка с сайта']
+    return '\n'.join(p for p in parts if p)
+
+
+def build_ics(uid, b, start):
+    lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Avtovolt24//booking//RU', 'BEGIN:VEVENT',
+             f'UID:{uid}', f'DTSTAMP:{ical_utc(datetime.now(timezone.utc))}',
+             f'DTSTART:{ical_utc(start)}', f'DTEND:{ical_utc(start + SLOT)}',
+             'SUMMARY:' + ical_escape(f"{b['service']} — {b['name']}"),
+             'DESCRIPTION:' + ical_escape(describe(b)),
+             'END:VEVENT', 'END:VCALENDAR']
+    return '\r\n'.join(fold(l) for l in lines) + '\r\n'
+
+
+def calendar_create(uid, b, start):
+    url = CFG['CALDAV_URL'].rstrip('/') + f'/{uid}.ics'
+    dav('PUT', url, build_ics(uid, b, start).encode(),
+        headers={'Content-Type': 'text/calendar; charset=utf-8', 'If-None-Match': '*'})
+
+
+def list_calendars():
+    def propfind(url, prop, depth):
+        return ET.fromstring(dav('PROPFIND', url, '<?xml version="1.0" encoding="utf-8"?><D:propfind xmlns:D="DAV:" '
+                                 f'xmlns:C="urn:ietf:params:xml:ns:caldav"><D:prop>{prop}</D:prop></D:propfind>', depth=depth))
+
+    def href(url, prop, tag):
+        el = propfind(url, prop, 0).find(f'.//{tag}/{{DAV:}}href')
+        if el is None or not el.text:
+            sys.exit(f'Сервер не вернул {tag}')
+        return urllib.parse.urljoin(url, el.text.strip())
+
+    principal = href(CALDAV_ROOT, '<D:current-user-principal/>', '{DAV:}current-user-principal')
+    home = href(principal, '<C:calendar-home-set/>', '{urn:ietf:params:xml:ns:caldav}calendar-home-set')
+    for r in propfind(home, '<D:displayname/><D:resourcetype/>', 1).iter('{DAV:}response'):
+        if r.find('.//{urn:ietf:params:xml:ns:caldav}calendar') is not None:
+            name = r.findtext('.//{DAV:}displayname') or '(без названия)'
+            print(f"{name}\n  CALDAV_URL={urllib.parse.urljoin(home, r.findtext('{DAV:}href').strip())}")
+
+
+# ---------- почта ----------
+
+def send_mail(to, subject, text):
+    msg = EmailMessage()
+    msg['From'], msg['To'], msg['Subject'] = CFG['SMTP_USER'], to, subject
+    msg.set_content(text)
+    with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=20) as s:
+        s.login(CFG['SMTP_USER'], CFG['SMTP_PASSWORD'])
+        s.send_message(msg)
+
+
+def notify_booking(b, d, t, in_cal):
+    subject = f"Новая заявка: {fmt_day(d)}, {t} — {b['service']}"
+    lines = [f'{fmt_day(d)}, {t}', f"Услуга: {b['service']}", f"Имя: {b['name']}", f"Телефон: {b['phone']}"]
+    lines += [f"Авто: {b['car']}"] * bool(b['car']) + [f"Что случилось: {b['problem']}"] * bool(b['problem'])
+    if not in_cal:
+        subject = '⚠ ' + subject
+        lines = ['Календарь не ответил: заявка НЕ добавлена в календарь. Перезвоните клиенту и внесите её вручную.', ''] + lines
+    try:
+        send_mail(CFG['NOTIFY_TO'], subject, '\n'.join(lines))
+    except (smtplib.SMTPException, OSError) as e:
+        log(f'письмо о заявке не ушло: {e}')  # заявка уже в базе, утреннее письмо её покажет, если нет в календаре
+
+
+# ---------- база ----------
+
+def db():
+    con = sqlite3.connect(CFG['DB_PATH'], timeout=10)
+    con.execute('''CREATE TABLE IF NOT EXISTS bookings(
+        id INTEGER PRIMARY KEY, created TEXT NOT NULL, date TEXT NOT NULL, time TEXT NOT NULL,
+        name TEXT, phone TEXT, car TEXT, service TEXT, problem TEXT, ip TEXT, uid TEXT, in_calendar INTEGER NOT NULL)''')
+    con.execute('CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT)')
+    return con
+
+
+def ip_hash(con, ip):
+    """IP храним только солёным хешем: для лимита заявок этого хватает."""
+    with con:
+        con.execute("INSERT OR IGNORE INTO meta VALUES('salt', ?)", (secrets.token_hex(16),))
+    salt = con.execute("SELECT v FROM meta WHERE k = 'salt'").fetchone()[0]
+    return hashlib.sha256((salt + ip).encode()).hexdigest()[:32]
+
+
+# ---------- заявка ----------
+
+CTRL = re.compile(r'[\x00-\x08\x0b-\x1f\x7f]')
+
+
+def clean(v, maxlen, multiline=False):
+    """'' если поля нет, None если оно неправильное."""
+    if v is None:
+        return ''
+    if not isinstance(v, str):
+        return None
+    v = CTRL.sub('', v).strip()
+    if not multiline:
+        v = ' '.join(v.split())
+    return v if len(v) <= maxlen else None
+
+
+def validate(data, now=None):
+    now = now or datetime.now(TZ)
+    err, b = [], {}
+    b['name'] = clean(data.get('name'), 60)
+    if not b['name']:
+        err.append('name')
+    phone = data.get('phone') if isinstance(data.get('phone'), str) else ''
+    digits = re.sub(r'\D', '', phone)
+    if phone.strip().startswith('+'):
+        digits = digits[1:] if digits.startswith('7') else ''  # только российские номера
+    elif len(digits) == 11 and digits[0] in '78':
+        digits = digits[1:]
+    if len(digits) != 10:
+        err.append('phone')
+    b['phone'] = '+7' + digits
+    b['car'] = clean(data.get('car'), 60)
+    b['problem'] = clean(data.get('problem'), 1000, multiline=True)
+    err += [k for k in ('car', 'problem') if b[k] is None]
+    b['service'] = data.get('service')
+    if b['service'] not in SERVICES:
+        err.append('service')
+    d, t = parse_date(data.get('date')), data.get('time')
+    if not d or not now.date() <= d <= now.date() + timedelta(days=MAX_DAYS):
+        err.append('date')
+    elif t not in HOURS or slot_start(d, t) < now + LEAD:
+        err.append('time')
+    if data.get('consent') is not True:
+        err.append('consent')
+    return b, err
+
+
+BOOK_LOCK = threading.Lock()  # ponytail: одна блокировка на все заявки; при одном мастере этого с запасом
+
+
+def book(data, ip):
+    if data.get('website'):  # поле-ловушка: человек его не видит, бот заполняет
+        return 200, {'ok': True}
+    b, err = validate(data)
+    if err:
+        return 400, {'error': 'invalid', 'fields': err}
+    d, t = parse_date(data['date']), data['time']
+    with BOOK_LOCK, closing(db()) as con:
+        iph = ip_hash(con, ip)
+        since = utc_stamp(datetime.now(timezone.utc) - timedelta(days=1))
+        n = con.execute('SELECT COUNT(*) FROM bookings WHERE created > ? AND (ip = ? OR phone = ?)',
+                        (since, iph, b['phone'])).fetchone()[0]
+        if n >= PER_DAY_LIMIT:
+            return 429, {'error': 'limit'}
+        uid = uuid.uuid4().hex
+        try:
+            if t in get_busy(d, fresh=True):
+                return 409, {'error': 'taken'}
+            calendar_create(uid, b, slot_start(d, t))
+            in_cal = 1
+        except CalendarError as e:
+            log(f'календарь: {e}')
+            in_cal = 0  # ponytail: календарь лежит -> занятость не проверить; принимаем, мастер подтвердит звонком
+        with con:
+            con.execute('INSERT INTO bookings(created, date, time, name, phone, car, service, problem, ip, uid, in_calendar) '
+                        'VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+                        (utc_stamp(), d.isoformat(), t, b['name'], b['phone'], b['car'], b['service'], b['problem'], iph, uid, in_cal))
+        with _cache_lock:
+            _cache.pop(d, None)
+    notify_booking(b, d, t, in_cal)
+    return 200, {'ok': True, 'confirmed': bool(in_cal)}
+
+
+# ---------- HTTP ----------
+
+class Handler(BaseHTTPRequestHandler):
+    server_version, sys_version = 'avtovolt', ''
+    timeout = 15
+
+    def allowed_origin(self):
+        o = (self.headers.get('Origin') or '').rstrip('/')
+        return o if o in CFG['ORIGINS'] else None
+
+    def reply(self, code, obj, extra=()):
+        body = b'' if code == 204 else json.dumps(obj, ensure_ascii=False).encode()
+        self.send_response(code)
+        headers = [('Content-Type', 'application/json; charset=utf-8'), ('Content-Length', str(len(body))),
+                   ('Cache-Control', 'no-store'), ('X-Content-Type-Options', 'nosniff'), ('Vary', 'Origin'), *extra]
+        if self.allowed_origin():
+            headers.append(('Access-Control-Allow-Origin', self.allowed_origin()))
+        for k, v in headers:
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def foreign(self):
+        """Запрос из браузера с чужого сайта."""
+        return self.headers.get('Origin') is not None and not self.allowed_origin()
+
+    def do_OPTIONS(self):
+        if not self.allowed_origin():
+            return self.reply(403, {'error': 'origin'})
+        self.reply(204, {}, [('Access-Control-Allow-Methods', 'GET, POST'),
+                                 ('Access-Control-Allow-Headers', 'Content-Type'), ('Access-Control-Max-Age', '600')])
+
+    def do_GET(self):
+        u = urllib.parse.urlsplit(self.path)
+        if u.path == '/api/health':
+            return self.reply(200, {'ok': True})
+        if u.path != '/api/slots':
+            return self.reply(404, {'error': 'not_found'})
+        if self.foreign():
+            return self.reply(403, {'error': 'origin'})
+        d = parse_date(urllib.parse.parse_qs(u.query).get('date', [''])[0])
+        today = datetime.now(TZ).date()
+        if not d or not today <= d <= today + timedelta(days=MAX_DAYS):
+            return self.reply(400, {'error': 'date'})
+        try:
+            self.reply(200, {'busy': get_busy(d)})
+        except CalendarError as e:
+            log(f'календарь: {e}')
+            self.reply(503, {'error': 'calendar'})
+
+    def do_POST(self):
+        if urllib.parse.urlsplit(self.path).path != '/api/booking':
+            return self.reply(404, {'error': 'not_found'})
+        if self.foreign():
+            return self.reply(403, {'error': 'origin'})
+        if not (self.headers.get('Content-Type') or '').startswith('application/json'):
+            return self.reply(415, {'error': 'content_type'})
+        try:
+            n = int(self.headers.get('Content-Length', ''))
+        except ValueError:
+            return self.reply(411, {'error': 'length'})
+        if not 0 < n <= MAX_BODY:
+            return self.reply(413, {'error': 'too_large'})
+        try:
+            data = json.loads(self.rfile.read(n))
+        except ValueError:
+            return self.reply(400, {'error': 'json'})
+        if not isinstance(data, dict):
+            return self.reply(400, {'error': 'json'})
+        xff = (self.headers.get('X-Forwarded-For') or '').split(',')[-1].strip()
+        self.reply(*book(data, xff or self.client_address[0]))
+
+    def log_request(self, code='-', size='-'):
+        log(f'{self.command} {urllib.parse.urlsplit(self.path).path} {code}')  # без IP и параметров
+
+    def log_message(self, fmt, *args):
+        log(fmt % args)
+
+
+# ---------- утреннее письмо ----------
+
+def morning():
+    today = datetime.now(TZ).date()
+    problems = []
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{CFG['PORT']}/api/health", timeout=5):
+            pass
+    except OSError:
+        problems.append('сайт не может отправлять заявки: API не отвечает')
+    try:
+        events = sorted(calendar_events(*day_bounds(today)))
+    except CalendarError as e:
+        events = None
+        problems.append(f'календарь недоступен ({e})')
+    with closing(db()) as con, con:
+        cutoff = utc_stamp(datetime.now(timezone.utc) - timedelta(days=CFG['RETENTION_DAYS']))
+        deleted = con.execute('DELETE FROM bookings WHERE created < ?', (cutoff,)).rowcount
+        new = con.execute('SELECT COUNT(*) FROM bookings WHERE created > ?',
+                          (utc_stamp(datetime.now(timezone.utc) - timedelta(days=1)),)).fetchone()[0]
+        lost = con.execute('SELECT date, time, service, name, phone FROM bookings WHERE in_calendar = 0 AND date >= ? '
+                           'ORDER BY date, time', (today.isoformat(),)).fetchall()
+    if lost:
+        problems.append(f'заявок не в календаре: {len(lost)}')
+    status = 'всё работает' if not problems else 'есть проблемы: ' + '; '.join(problems)
+
+    lines = [f'Сегодня, {fmt_day(today)}:']
+    if events is None:
+        lines.append('  не удалось получить записи из календаря')
+    elif not events:
+        lines.append('  записей нет')
+    for s, e, title in events or []:
+        when = 'весь день' if e - s >= timedelta(days=1) else f'{s.astimezone(TZ):%H:%M}–{e.astimezone(TZ):%H:%M}'
+        lines.append(f'  {when}  {title}')
+    if lost:
+        lines += ['', 'Эти заявки не попали в календарь (если уже внесли вручную, не обращайте внимания):']
+        lines += [f'  {fmt_day(date.fromisoformat(d))}, {t} — {s}, {n}, {p}' for d, t, s, n, p in lost]
+    lines += ['', f'Новых заявок с сайта за сутки: {new}', f'Сервер: {status}']
+    count = 'нет данных' if events is None else len(events)
+    send_mail(CFG['NOTIFY_TO'], f"{'⚠ ' * bool(problems)}Автовольт 24, {fmt_day(today)}: выездов {count}", '\n'.join(lines))
+    if CFG.get('HEALTH_TO'):  # короткая сводка без данных клиентов
+        send_mail(CFG['HEALTH_TO'], f"{'⚠ ' if problems else ''}Автовольт 24: {status}",
+                  f'Сервер: {status}\nНовых заявок за сутки: {new}\nУдалено старых заявок: {deleted}')
+
+
+if __name__ == '__main__':
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ''
+    if cmd == 'serve':
+        load_config()
+        db().close()
+        srv = ThreadingHTTPServer(('127.0.0.1', CFG['PORT']), Handler)
+        log(f"слушаю 127.0.0.1:{CFG['PORT']}")
+        srv.serve_forever()
+    elif cmd == 'morning':
+        load_config()
+        morning()
+    elif cmd == 'calendars':
+        load_config(['CALDAV_USER', 'CALDAV_PASSWORD'])
+        list_calendars()
+    else:
+        sys.exit(__doc__)

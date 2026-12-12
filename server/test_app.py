@@ -1,0 +1,141 @@
+"""Проверка бэкенда без сети: python3 test_app.py (календарь и почта подменены)."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import urllib.error
+import urllib.request
+from datetime import date, datetime, timedelta
+from http.server import ThreadingHTTPServer
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import app  # noqa: E402
+
+ORIGIN = 'https://avtovolt.example'
+
+# --- разбор календаря ---
+ICS = '\r\n'.join([
+    'BEGIN:VCALENDAR',
+    'BEGIN:VTIMEZONE', 'TZID:Asia/Novokuznetsk', 'BEGIN:STANDARD', 'DTSTART:19700101T000000', 'END:STANDARD', 'END:VTIMEZONE',
+    'BEGIN:VEVENT', 'DTSTART;TZID=Asia/Novokuznetsk:20270120T100000', 'DTEND;TZID=Asia/Novokuznetsk:20270120T113000',
+    'SUMMARY:Ремонт\\, срочно', ' BLAH', 'BEGIN:VALARM', 'TRIGGER:-PT15M', 'END:VALARM', 'END:VEVENT',
+    'BEGIN:VEVENT', 'DTSTART:20270120T080000Z', 'DURATION:PT30M', 'SUMMARY:UTC', 'END:VEVENT',
+    'BEGIN:VEVENT', 'DTSTART:20270120T120000Z', 'DTEND:20270120T130000Z', 'STATUS:CANCELLED', 'END:VEVENT',
+    'BEGIN:VEVENT', 'DTSTART:20270120T110000Z', 'DTEND:20270120T120000Z', 'TRANSP:TRANSPARENT', 'END:VEVENT',
+    'BEGIN:VEVENT', 'DTSTART;VALUE=DATE:20270121', 'SUMMARY:Выходной', 'END:VEVENT',
+    'END:VCALENDAR', ''])
+evs = app.parse_events(ICS)
+assert len(evs) == 3, evs
+assert evs[0][2] == 'Ремонт, срочноBLAH'
+assert app.busy_slots(date(2027, 1, 20), evs) == ['10:00', '11:00', '15:00']  # 08:00Z = 15:00 по Новокузнецку
+assert app.busy_slots(date(2027, 1, 21), evs) == app.HOURS
+assert app.busy_slots(date(2027, 1, 22), evs) == []
+
+# --- сборка события: экранирование, перенос строк, обратный разбор ---
+b = {'name': 'Иван; «Петров», \\x', 'phone': '+79123456789', 'car': 'Lada Vesta 2019 ' * 3,
+     'service': 'Генератор, стартер', 'problem': 'Не заводится\nутром, горит чек'}
+start = app.slot_start(date(2027, 1, 20), '14:00')
+ics = app.build_ics('u1', b, start)
+assert all(len(line.encode()) <= 75 for line in ics.split('\r\n'))
+(s, e, title), = app.parse_events(ics)
+assert (s, e) == (start, start + app.SLOT) and title == 'Генератор, стартер — Иван; «Петров», \\x'
+
+# --- проверка заявки ---
+now = datetime(2027, 1, 20, 12, 0, tzinfo=app.TZ)
+ok = {'name': 'Иван', 'phone': '8 (912) 345-67-89', 'service': 'Диагностика', 'date': '2027-01-20', 'time': '14:00', 'consent': True}
+bk, err = app.validate(ok, now)
+assert err == [] and bk['phone'] == '+79123456789', err
+cases = {'phone': {'phone': '+7 912 345 67 8'}, 'time': {'time': '12:00'}, 'date': {'date': '2027-01-19'},
+         'consent': {'consent': 'true'}, 'service': {'service': 'Хакинг'}, 'name': {'name': '  '}}
+for field, patch in cases.items():
+    assert app.validate({**ok, **patch}, now)[1] == [field], field
+assert app.validate({**ok, 'date': '2027-02-03'}, now)[1] == ['date']  # дальше двух недель
+assert app.validate({**ok, 'date': '2027-02-02'}, now)[1] == []
+
+# --- HTTP целиком: календарь и почта подменены ---
+CAL, MAIL, DOWN = [], [], []
+
+
+def fake_events(start, end):
+    if DOWN:
+        raise app.CalendarError('down')
+    return [(s, e, t) for s, e, t in CAL if s < end and e > start]
+
+
+app.calendar_events = fake_events
+app.calendar_create = lambda uid, b, s: CAL.append((s, s + app.SLOT, b['service']))
+app.send_mail = lambda to, subj, text: MAIL.append((to, subj, text))
+tmp = tempfile.mkdtemp()
+app.CFG.update(ORIGINS={ORIGIN}, DB_PATH=os.path.join(tmp, 'b.db'), NOTIFY_TO='master@x', HEALTH_TO='me@x', RETENTION_DAYS=365)
+srv = ThreadingHTTPServer(('127.0.0.1', 0), app.Handler)
+app.CFG['PORT'] = srv.server_port
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+base = f'http://127.0.0.1:{srv.server_port}'
+
+
+def call(method, path, body=None, origin=ORIGIN, ctype='application/json', ip='1.1.1.1'):
+    h = {'X-Forwarded-For': ip}
+    if origin:
+        h['Origin'] = origin
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode()
+        h['Content-Type'] = ctype
+    req = urllib.request.Request(base + path, data=data, method=method, headers=h)
+    try:
+        with urllib.request.urlopen(req) as r:
+            raw = r.read()
+            return r.status, json.loads(raw) if raw else None, r.headers
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read() or b'null'), e.headers
+
+
+day = (datetime.now(app.TZ) + timedelta(days=2)).date().isoformat()
+form = {'name': 'Иван', 'phone': '+7 (912) 345-67-89', 'car': '', 'service': 'Диагностика',
+        'date': day, 'time': '10:00', 'problem': '', 'consent': True}
+
+code, body, h = call('GET', f'/api/slots?date={day}')
+assert (code, body, h['Access-Control-Allow-Origin']) == (200, {'busy': []}, ORIGIN)
+code, _, h = call('OPTIONS', '/api/booking')
+assert code == 204 and 'POST' in h['Access-Control-Allow-Methods']
+assert call('OPTIONS', '/api/booking', origin='https://evil.example')[0] == 403
+assert call('GET', f'/api/slots?date={day}', origin='https://evil.example')[0] == 403
+assert call('GET', '/api/slots?date=2099-01-01')[0] == 400
+
+assert call('POST', '/api/booking', form)[:2] == (200, {'ok': True, 'confirmed': True})
+assert len(CAL) == 1 and MAIL[-1][0] == 'master@x' and '+79123456789' in MAIL[-1][2]
+assert call('GET', f'/api/slots?date={day}')[1] == {'busy': ['10:00']}  # кэш сброшен после записи
+assert call('POST', '/api/booking', {**form, 'phone': '9000000001'})[:2] == (409, {'error': 'taken'})
+
+n_mail = len(MAIL)
+assert call('POST', '/api/booking', {**form, 'time': '12:00', 'website': 'spam'})[:2] == (200, {'ok': True})
+assert len(CAL) == 1 and len(MAIL) == n_mail  # ловушка: ничего не записано и не отправлено
+
+code, body, _ = call('POST', '/api/booking', {**form, 'time': '11:00', 'consent': False})
+assert (code, body['fields']) == (400, ['consent'])
+assert call('POST', '/api/booking', form, ctype='text/plain')[0] == 415
+assert call('POST', '/api/booking', form, origin='https://evil.example')[0] == 403
+
+assert call('POST', '/api/booking', {**form, 'time': '11:00', 'phone': '9000000002'})[0] == 200  # 2-я с этого IP
+assert call('POST', '/api/booking', {**form, 'time': '12:00', 'phone': '9000000003'})[:2] == (429, {'error': 'limit'})
+assert call('POST', '/api/booking', {**form, 'time': '12:00'}, ip='2.2.2.2')[0] == 200  # 2-я с этого номера
+assert call('POST', '/api/booking', {**form, 'time': '14:00'}, ip='4.4.4.4')[0] == 429  # 3-я с номера, IP другой
+
+DOWN.append(1)  # календарь лёг: заявку не теряем
+code, body, _ = call('POST', '/api/booking', {**form, 'time': '13:00', 'phone': '9000000004'}, ip='3.3.3.3')
+assert (code, body) == (200, {'ok': True, 'confirmed': False})
+assert MAIL[-1][1].startswith('⚠') and 'НЕ добавлена' in MAIL[-1][2]
+assert call('GET', f'/api/slots?date={day}')[0] == 503
+DOWN.clear()
+
+# --- утреннее письмо: старые заявки удаляются, сводка для себя без данных клиентов ---
+with app.closing(app.db()) as con, con:
+    con.execute("INSERT INTO bookings(created, date, time, in_calendar) VALUES('2000-01-01T00:00:00', '2000-01-02', '10:00', 1)")
+app.morning()
+(to1, subj1, text1), (to2, subj2, text2) = MAIL[-2:]
+assert to1 == 'master@x' and 'не попали в календарь' in text1 and '9000000004' in text1 and subj1.startswith('⚠')
+assert to2 == 'me@x' and 'Удалено старых заявок: 1' in text2 and '+7' not in text2
+
+srv.shutdown()
+print('ok')
