@@ -58,6 +58,7 @@
         { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Выезд автоэлектрика" } },
         { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Диагностика автоэлектрики" } },
         { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Ремонт автоэлектрики" } },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Ремонт стартеров и генераторов" } },
         { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Установка сигнализации и автозапуска" } },
         { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Установка камеры заднего вида и парктроников" } },
         { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Прошивка блоков и привязка ключей" } }
@@ -174,9 +175,23 @@
 
   /* Прайс */
   .price-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
+  .svc { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .svc.wide { grid-column: span 2; }
+  .svc .kicker { font-size: 14px; font-weight: 700; color: var(--blue); }
+  .svc h3 { font-size: 22px; line-height: 1.2; font-weight: 800; letter-spacing: -.01em; }
+  .svc p { color: var(--muted); font-size: 16px; line-height: 1.5; }
+  .svc .gain { display: flex; gap: 8px; color: var(--ink); font-weight: 600; font-size: 15px; line-height: 1.4; margin-top: auto; padding-top: 4px; }
+  .svc .gain .icon { color: var(--ok); flex: none; margin-top: 1px; }
+  .svc-book { align-self: flex-start; background: none; border: 0; padding: 4px 0; font: inherit; font-weight: 700; font-size: 16px; color: var(--blue); cursor: pointer; }
+  .svc-book:hover { text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 900px) { .services { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .services { grid-template-columns: 1fr; } .svc.wide { grid-column: auto; } .svc { padding: 20px; } }
   .extras li { display: flex; align-items: center; gap: 10px; height: 56px; border-bottom: 1px solid var(--line); font-size: 18px; line-height: 1.3; }
   .extras ul { list-style: none; }
-  .extras li:first-child { border-top: 2px solid var(--ink); }
+  .extras ul { border-top: 2px solid var(--ink); }
+  .extras.wide ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
+  @media (max-width: 700px) { .extras.wide ul { grid-template-columns: 1fr; } }
 
   /* Форма */
   .booking-layout { display: grid; grid-template-columns: 1fr 1.6fr; gap: 48px; align-items: start; }
@@ -419,26 +434,58 @@
   </div>
 </section>
 
+<section class="block" aria-labelledby="svc-title">
+  <div class="wrap">
+    <h2 id="svc-title">Услуги</h2>
+    <div class="services">
+    <article class="svc wide">
+      <span class="kicker">Диагностика автоэлектрики</span>
+      <h3>Найду причину, а не просто «сотру ошибку»</h3>
+      <p>Подключу профессиональный сканер, проверю проводку, датчики и блоки управления. Вы получите точный диагноз и смету на ремонт. Никаких «давайте поменяем всё подряд» — только то, что действительно сломано.</p>
+      <p class="gain"><svg class="icon"><use href="#i-check"/></svg>Не платите за ненужные запчасти и точно знаете причину поломки</p>
+      <button type="button" class="svc-book" data-service="Диагностика">Записаться →</button>
+    </article>
+    <article class="svc">
+      <span class="kicker">Стартеры и генераторы</span>
+      <h3>Верну к жизни стартер или генератор</h3>
+      <p>Проведу дефектовку, заменю изношенные детали (щётки, бендикс, реле-регулятор) или восстановлю узел.</p>
+      <p class="gain"><svg class="icon"><use href="#i-check"/></svg>Обычно выходит дешевле, чем покупать новый агрегат</p>
+      <button type="button" class="svc-book" data-service="Генератор, стартер">Записаться →</button>
+    </article>
+    <article class="svc">
+      <span class="kicker">Если машина не на ходу</span>
+      <h3>Приеду туда, где встала машина</h3>
+      <p>Не заводится, глохнет, отказала электрика? Приеду в пределах Новокузнецка, проведу диагностику и, если возможно, устраню неисправность на месте.</p>
+      <p class="gain"><svg class="icon"><use href="#i-check"/></svg>Не нужно тратиться на эвакуатор</p>
+      <button type="button" class="svc-book" data-service="Ремонт электрики" data-text="Машина не на ходу, нужен выезд">Записаться →</button>
+    </article>
+    <article class="svc">
+      <span class="kicker">Дополнительное оборудование</span>
+      <h3>Установлю так, чтобы работало годами</h3>
+      <p>Сигнализации с автозапуском, камеры заднего вида, парктроники, дополнительный свет. Подключаю по заводским схемам, с защитой проводки и аккуратной укладкой. Никаких скруток и изоленты — только надёжные соединения.</p>
+      <p class="gain"><svg class="icon"><use href="#i-check"/></svg>Оборудование работает надёжно и долго</p>
+      <button type="button" class="svc-book" data-service="Сигнализация">Записаться →</button>
+    </article>
+    <article class="svc">
+      <span class="kicker">Прошивка и ключи</span>
+      <h3>Оживлю блок управления и привяжу новый ключ</h3>
+      <p>Прошью блоки управления, адаптирую новые ключи и чипы иммобилайзера. Работаю с большинством популярных марок, даю гарантию на результат.</p>
+      <p class="gain"><svg class="icon"><use href="#i-check"/></svg>Без поездки к официальному дилеру и переплаты</p>
+      <button type="button" class="svc-book" data-service="Прошивка, ключи">Записаться →</button>
+    </article>
+    </div>
+  </div>
+</section>
+
 <section class="block" aria-labelledby="price-title">
-  <div class="wrap price-layout">
-    <div class="extras">
+  <div class="wrap">
+    <div class="extras wide">
       <h2 id="price-title">Прозрачные условия ремонта</h2>
       <ul>
         <li>Цену называю до начала ремонта</li>
         <li>Приступаю к ремонту после согласования стоимости</li>
         <li>Даю гарантию на работу</li>
         <li>Не на ходу — приеду сам</li>
-      </ul>
-    </div>
-    <div class="extras">
-      <h2>Дополнительные услуги</h2>
-      <ul>
-        <li>Сигнализация и автозапуск</li>
-        <li>Камеры заднего вида</li>
-        <li>Парктроники</li>
-        <li>Прошивка блоков</li>
-        <li>Привязка ключей</li>
-        <li>Установка дополнительного света</li>
       </ul>
     </div>
   </div>
@@ -658,9 +705,10 @@
 
   // Симптом → в комментарий
   const comment = document.getElementById('comment');
-  document.querySelectorAll('.symptom').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.symptom, .svc-book').forEach(btn => btn.addEventListener('click', () => {
     const t = btn.dataset.text;
-    if (!comment.value.includes(t)) comment.value = comment.value ? `${comment.value.trim()}, ${t.toLowerCase()}` : t;
+    if (btn.dataset.service) form.querySelector(`[name="Услуга"][value="${btn.dataset.service}"]`).checked = true;
+    if (t && !comment.value.includes(t)) comment.value = comment.value ? `${comment.value.trim()}, ${t.toLowerCase()}` : t;
     clearErr('f-comment');
     document.getElementById('booking').scrollIntoView();
     document.getElementById('name').focus({ preventScroll: true });
