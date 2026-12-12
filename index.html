@@ -139,13 +139,30 @@
   .stars { color: #F5A400; letter-spacing: 1px; }
 
   /* Отзывы */
-  .reviews { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px; }
-  .review { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
-  .review blockquote { font-size: 17px; line-height: 1.5; }
-  .review figcaption { margin-top: auto; font-size: 15px; color: var(--muted); }
-  .review figcaption b { color: var(--ink); font-weight: 600; }
-  .reviews-more { display: inline-block; margin-top: 20px; font-weight: 700; text-underline-offset: 3px; }
-  @media (max-width: 700px) { .reviews { grid-template-columns: 1fr; } .review { padding: 20px; } }
+  .rev-top { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-top: 28px; }
+  .rev-feature { background: var(--hero); color: #fff; border-radius: 18px; padding: 36px 40px; display: flex; flex-direction: column; gap: 24px; }
+  .rev-feature blockquote { font-size: clamp(21px, 2.4vw, 28px); line-height: 1.35; font-weight: 600; letter-spacing: -.01em; max-width: 34ch; }
+  .rev-feature figcaption { margin-top: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; font-size: 16px; color: #E8C9CF; }
+  .rev-feature figcaption b { color: #fff; }
+  .rev-feature .stars { color: var(--gold); letter-spacing: 2px; }
+  .rev-score { border: 1px solid var(--line); border-radius: 18px; padding: 28px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  .rev-num { font-size: 72px; line-height: 1; font-weight: 800; letter-spacing: -.03em; color: var(--ink); }
+  .rev-score .stars { color: var(--gold); font-size: 22px; letter-spacing: 3px; }
+  .rev-count { color: var(--muted); font-size: 15px; margin-bottom: 14px; }
+  .rev-score .btn { align-self: flex-start; }
+  .cases { columns: 3 280px; column-gap: 16px; margin-top: 16px; }
+  .case { break-inside: avoid; margin: 0 0 16px; background: var(--surface); border-radius: 14px; padding: 22px 24px; display: flex; flex-direction: column; gap: 10px; }
+  .case-title { font-weight: 800; font-size: 18px; line-height: 1.25; color: var(--accent); }
+  .case blockquote { font-size: 16px; line-height: 1.5; color: var(--ink); }
+  .case figcaption { font-size: 14px; color: var(--muted); }
+  .case figcaption b { color: var(--ink); font-weight: 600; }
+  @media (max-width: 860px) { .rev-top { grid-template-columns: 1fr; } .rev-score { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px 16px; padding: 22px 24px; } .rev-count { width: 100%; margin: 0; } .rev-num { font-size: 56px; } }
+  @media (max-width: 700px) {
+    .rev-feature { padding: 24px; border-radius: 16px; }
+    .cases { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 16px; gap: 12px; margin: 16px -16px 0; padding: 0 16px 6px; scrollbar-width: none; }
+    .cases::-webkit-scrollbar { display: none; }
+    .case { flex: 0 0 82%; scroll-snap-align: start; margin: 0; }
+  }
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 10px;
@@ -443,7 +460,7 @@
         <a href="#booking" class="btn btn-ghost">Записаться</a>
       </div>
       <p class="hours"><span class="dot" aria-hidden="true"></span>Ежедневно с 9:00 до 20:00, без выходных</p>
-      <a class="rating" href="https://2gis.ru/novokuznetsk/firm/70000001117369117/tab/reviews" target="_blank" rel="noopener"><img class="brand-ico" src="icons/2gis.svg" alt="" width="20" height="20"><span class="stars" aria-hidden="true">★★★★★</span><span><b>5,0</b> в 2ГИС, 6 отзывов</span></a>
+      <a class="rating" href="https://2gis.ru/novokuznetsk/firm/70000001117369117/tab/reviews" target="_blank" rel="noopener"><img class="brand-ico" src="icons/2gis.svg" alt="" width="20" height="20"><span class="stars" aria-hidden="true">★★★★★</span><span><b>5,0</b> в 2ГИС, 7 отзывов</span></a>
     </div>
 
     <svg class="schematic" viewBox="0 0 480 300" role="img" aria-label="Схема: аккумулятор, предохранитель и стартер в одной цепи">
@@ -544,27 +561,51 @@
 
 <section class="block" aria-labelledby="rev-title">
   <div class="wrap">
-    <h2 id="rev-title">Отзывы в 2ГИС</h2>
-    <p class="section-note"><span class="stars" aria-hidden="true">★★★★★</span> <b>5,0</b> · 6 отзывов</p>
-    <div class="reviews">
-      <figure class="review">
-        <blockquote>«Приехал по проблеме „не работают габариты“, был у двух мастеров, но они не могли найти коротыша и предлагали прокинуть провода по новой, а я хотел по штату. Здесь мастер нашёл неисправность и исправил»</blockquote>
-        <figcaption><b>Расим Н.</b>, октябрь 2026</figcaption>
+    <h2 id="rev-title">Что говорят клиенты</h2>
+    <div class="rev-top">
+      <figure class="rev-feature">
+        <blockquote>«Многие, кто не смог решить вопрос в городе, направляли в Новосибирск. Юрий нашёл проблему, устранил и рассказал, из-за чего могла произойти поломка»</blockquote>
+        <figcaption><span class="stars" aria-label="5 из 5">★★★★★</span><span><b>Богдан Р.</b>, декабрь 2026</span></figcaption>
       </figure>
-      <figure class="review">
-        <blockquote>«Быстро нашёл причину „гирлянды“ на приборной панели, всё рассказал, показал и устранил»</blockquote>
+      <div class="rev-score">
+        <p class="rev-num">5,0</p>
+        <p><span class="stars" aria-hidden="true">★★★★★</span></p>
+        <p class="rev-count">Средняя оценка в 2ГИС: 6&nbsp;оценок, 7&nbsp;отзывов</p>
+        <a class="btn btn-ghost" href="https://2gis.ru/novokuznetsk/firm/70000001117369117/tab/reviews" target="_blank" rel="noopener">Читать все отзывы в 2ГИС</a>
+      </div>
+    </div>
+    <div class="cases">
+      <figure class="case">
+        <p class="case-title">Помпа на Volkswagen Touareg</p>
+        <blockquote>«Поменял дополнительную помпу быстро, минут за 20. Буду подсказывать друзьям, куда обращаться»</blockquote>
+        <figcaption><b>Михаил С.</b>, декабрь 2026</figcaption>
+      </figure>
+      <figure class="case">
+        <p class="case-title">«Гирлянда» на приборной панели</p>
+        <blockquote>«Быстро нашёл причину, всё рассказал, показал и устранил»</blockquote>
         <figcaption><b>Сергей К.</b>, октябрь 2026</figcaption>
       </figure>
-      <figure class="review">
-        <blockquote>«Приезжал с неработающим бесключевым доступом на Toyota Prius. Мастер оперативно диагностировал неисправность, цена более чем приемлемая»</blockquote>
+      <figure class="case">
+        <p class="case-title">Не работали габариты</p>
+        <blockquote>«Был у двух мастеров, они не нашли короткое и предлагали прокинуть провода заново, а я хотел по штату. Здесь нашли неисправность и исправили»</blockquote>
+        <figcaption><b>Расим Н.</b>, октябрь 2026</figcaption>
+      </figure>
+      <figure class="case">
+        <p class="case-title">Динамики и сабвуфер</p>
+        <blockquote>«Заводская музыка не устраивала. Обратился по рекомендации друзей, сделали качественно и громко»</blockquote>
+        <figcaption><b>Роман К.</b>, октябрь 2026</figcaption>
+      </figure>
+      <figure class="case">
+        <p class="case-title">Бесключевой доступ на Toyota Prius</p>
+        <blockquote>«Оперативно диагностировал неисправность, цена более чем приемлемая»</blockquote>
         <figcaption><b>Александр М.</b>, октябрь 2026</figcaption>
       </figure>
-      <figure class="review">
-        <blockquote>«Грамотно разобрался с электростеклоподъёмником: стекло не поднималось, теперь всё работает. Три шкуры не содрал»</blockquote>
+      <figure class="case">
+        <p class="case-title">Стеклоподъёмник</p>
+        <blockquote>«Стекло не поднималось, теперь всё работает. Три шкуры не содрал»</blockquote>
         <figcaption><b>Максим Т.</b>, сентябрь 2026</figcaption>
       </figure>
     </div>
-    <a class="reviews-more" href="https://2gis.ru/novokuznetsk/firm/70000001117369117/tab/reviews" target="_blank" rel="noopener">Все отзывы в 2ГИС →</a>
   </div>
 </section>
 
