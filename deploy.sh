@@ -11,13 +11,19 @@ DOMAIN=$(python3 -c 'import sys; print(sys.argv[1].encode("idna").decode())' "${
 
 python3 server/test_app.py >/dev/null 2>&1 || { echo "Тесты бэкенда не прошли, не выкладываю"; exit 1; }
 
-# Сайт: только публичные файлы, без server/, черновиков и README
-rsync -az --delete --relative --chmod=D755,F644 --rsync-path="mkdir -p /var/www/avtovolt && rsync" \
-  index.html privacy.html consent.html robots.txt sitemap.xml llms.txt og.png icons fonts brand/logo \
-  "$HOST":/var/www/avtovolt/
+# macOS: без ._-файлов и расширенных атрибутов в архиве
+export COPYFILE_DISABLE=1
+TAR=(tar --no-xattrs --no-mac-metadata --exclude __pycache__ -czf -)
+
+# Сайт: только публичные файлы, без server/, черновиков и README. Новая версия встаёт на место старой целиком.
+"${TAR[@]}" index.html privacy.html consent.html robots.txt sitemap.xml llms.txt og.png icons fonts brand/logo |
+  ssh "$HOST" 'set -e; mkdir -p /var/www; cd /var/www; rm -rf avtovolt.new avtovolt.old; mkdir avtovolt.new
+    tar -xzf - --no-same-owner -C avtovolt.new; chmod -R u=rwX,go=rX avtovolt.new
+    if [ -d avtovolt ]; then mv avtovolt avtovolt.old; fi; mv avtovolt.new avtovolt; rm -rf avtovolt.old'
 
 # Бэкенд
-rsync -az --delete --chmod=D700,F600 --rsync-path="mkdir -p /root/avtovolt-src && rsync" server/ "$HOST":/root/avtovolt-src/
+"${TAR[@]}" -C server . |
+  ssh "$HOST" 'set -e; rm -rf /root/avtovolt-src; mkdir -m 700 /root/avtovolt-src; tar -xzf - --no-same-owner -C /root/avtovolt-src'
 sed "s/__DOMAIN__/$DOMAIN/g" server/avtovolt.caddy | ssh "$HOST" 'cat > /etc/caddy/avtovolt.caddy.new'
 
 ssh "$HOST" bash -s <<'EOF'
