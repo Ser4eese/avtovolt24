@@ -67,7 +67,7 @@
     {
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "Сколько стоит ремонт автоэлектрики в Новокузнецке?", "acceptedAnswer": { "@type": "Answer", "text": "Зависит от неисправности. Точную стоимость называю после диагностики, до начала ремонта, без сюрпризов в конце. Если машина не может доехать, приеду сам." } },
+        { "@type": "Question", "name": "Сколько стоит ремонт автоэлектрики в Новокузнецке?", "acceptedAnswer": { "@type": "Answer", "text": "Зависит от неисправности. Точную стоимость называю после диагностики, до начала ремонта, без сюрпризов в конце." } },
         { "@type": "Question", "name": "Когда вы работаете?", "acceptedAnswer": { "@type": "Answer", "text": "Ежедневно, включая выходные, с 9:00 до 20:00. Записаться можно на сайте на ближайшие две недели или по телефону +7 (933) 194-77-10." } },
         { "@type": "Question", "name": "Что делать, если машина не заводится?", "acceptedAnswer": { "@type": "Answer", "text": "Позвоните. Если машину можно завести от внешнего аккумулятора, приезжайте к нам в сервис: проверю аккумулятор, стартер, генератор и проводку и скажу, в чём причина и сколько стоит ремонт. Если машина совсем не на ходу, приеду к ней сам." } },
         { "@type": "Question", "name": "Где вы находитесь?", "acceptedAnswer": { "@type": "Answer", "text": "Бокс находится по адресу: Новокузнецк, ул. Транспортная, 131 к2, бокс 23. Лучше записаться на сайте или позвонить заранее, чтобы не ждать." } },
@@ -174,7 +174,6 @@
 
   /* Секции */
   section.block { padding: 48px 0; }
-  .extras h2 { font-size: clamp(24px, 2.6vw, 30px); }
   h2 { font-size: clamp(28px, 3.6vw, 38px); line-height: 1.1; font-weight: 800; letter-spacing: -.02em; margin-bottom: 12px; }
   .section-note { color: var(--muted); margin-bottom: 28px; max-width: 36em; }
 
@@ -189,7 +188,6 @@
   .symptom:hover { border-color: var(--ink); }
 
   /* Прайс */
-  .price-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
   .services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
   .svc { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
   .svc.wide { grid-column: span 2; }
@@ -202,11 +200,6 @@
   .svc-book:hover { text-decoration: underline; text-underline-offset: 3px; }
   @media (max-width: 900px) { .services { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 600px) { .services { grid-template-columns: 1fr; } .svc.wide { grid-column: auto; } .svc { padding: 20px; } }
-  .extras li { display: flex; align-items: center; gap: 10px; height: 56px; border-bottom: 1px solid var(--line); font-size: 18px; line-height: 1.3; }
-  .extras ul { list-style: none; }
-  .extras ul { border-top: 2px solid var(--ink); }
-  .extras.wide ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
-  @media (max-width: 700px) { .extras.wide ul { grid-template-columns: 1fr; } }
 
   /* Форма */
   .booking-layout { display: grid; grid-template-columns: 1fr 1.6fr; gap: 48px; align-items: start; }
@@ -328,7 +321,7 @@
 
   @media (max-width: 860px) {
     .hero { padding: 36px 0 32px; }
-    .hero .wrap, .price-layout, .booking-layout { grid-template-columns: 1fr; gap: 32px; }
+    .hero .wrap, .booking-layout { grid-template-columns: 1fr; gap: 32px; }
     .schematic { max-width: 460px; }
     footer .wrap { grid-template-columns: 1fr; }
   }
@@ -519,26 +512,12 @@
   </div>
 </section>
 
-<section class="block" aria-labelledby="price-title">
-  <div class="wrap">
-    <div class="extras wide">
-      <h2 id="price-title">Прозрачные условия ремонта</h2>
-      <ul>
-        <li>Цену называю до начала ремонта</li>
-        <li>Приступаю к ремонту после согласования стоимости</li>
-        <li>Даю гарантию на работу</li>
-        <li>Не на ходу — приеду сам</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
 <section class="block" aria-labelledby="faq-title">
   <div class="wrap faq">
     <h2 id="faq-title">Частые вопросы</h2>
     <details>
       <summary>Сколько стоит ремонт автоэлектрики в Новокузнецке?</summary>
-      <p>Зависит от неисправности. Точную стоимость называю после диагностики, до начала ремонта, без сюрпризов в конце. Если машина не может доехать, приеду сам.</p>
+      <p>Зависит от неисправности. Точную стоимость называю после диагностики, до начала ремонта, без сюрпризов в конце.</p>
     </details>
     <details>
       <summary>Когда вы работаете?</summary>
