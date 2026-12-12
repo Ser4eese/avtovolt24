@@ -67,7 +67,8 @@ def fake_events(start, end):
 
 app.calendar_events = fake_events
 app.calendar_create = lambda uid, b, s: CAL.append((s, s + app.SLOT, b['service']))
-app.send_mail = lambda to, subj, text: MAIL.append((to, subj, text))
+HTML = []
+app.send_mail = lambda to, subj, text, html_body=None: (MAIL.append((to, subj, text)), HTML.append(html_body))
 tmp = tempfile.mkdtemp()
 app.CFG.update(ORIGINS={ORIGIN}, DB_PATH=os.path.join(tmp, 'b.db'), NOTIFY_TO='master@x', HEALTH_TO='me@x', RETENTION_DAYS=365)
 srv = ThreadingHTTPServer(('127.0.0.1', 0), app.Handler)
@@ -107,6 +108,7 @@ assert call('GET', '/api/slots?date=2099-01-01')[0] == 400
 
 assert call('POST', '/api/booking', form)[:2] == (200, {'ok': True, 'confirmed': True})
 assert len(CAL) == 1 and MAIL[-1][0] == 'master@x' and '+79123456789' in MAIL[-1][2]
+assert 'href="tel:+79123456789"' in HTML[-1] and 'Позвонить клиенту' in HTML[-1]
 assert call('GET', f'/api/slots?date={day}')[1] == {'busy': ['10:00']}  # кэш сброшен после записи
 assert call('POST', '/api/booking', {**form, 'phone': '9000000001'})[:2] == (409, {'error': 'taken'})
 
@@ -128,6 +130,7 @@ DOWN.append(1)  # календарь лёг: заявку не теряем
 code, body, _ = call('POST', '/api/booking', {**form, 'time': '13:00', 'phone': '9000000004'}, ip='3.3.3.3')
 assert (code, body) == (200, {'ok': True, 'confirmed': False})
 assert MAIL[-1][1].startswith('⚠') and 'НЕ добавлена' in MAIL[-1][2]
+assert 'заявки НЕТ в календаре' in HTML[-1]
 assert call('GET', f'/api/slots?date={day}')[0] == 503
 DOWN.clear()
 
@@ -187,7 +190,8 @@ with app.closing(app.db()) as con, con:
     con.execute("INSERT INTO bookings(created, date, time, uid, in_calendar) VALUES('2000-01-01T00:00:00', '2000-01-02', '10:00', 'old1', 1)")
     con.execute("INSERT INTO bookings(created, date, time, uid, in_calendar) VALUES('2000-01-01T00:00:00', '2000-01-02', '11:00', 'old2', 0)")
 app.morning()
-assert DELETED == ['old1'], DELETED  # из календаря удаляем только наши события, которые туда попали
+assert DELETED == ['old1'], DELETED
+assert 'записей' in HTML[-2] and '<script' not in HTML[-2]  # из календаря удаляем только наши события, которые туда попали
 (to1, subj1, text1), (to2, subj2, text2) = MAIL[-2:]
 assert to1 == 'master@x' and 'не попали в календарь' in text1 and '9000000004' in text1 and subj1.startswith('⚠')
 assert to2 == 'me@x' and 'Удалено старых заявок: 2' in text2 and '+7' not in text2

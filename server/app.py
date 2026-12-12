@@ -10,6 +10,7 @@
 """
 import base64
 import hashlib
+import html
 import json
 import os
 import re
@@ -321,10 +322,46 @@ def list_calendars():
 
 # ---------- почта ----------
 
-def send_mail(to, subject, text):
+MAIL_HTML = """<!doctype html><html><body style="margin:0;padding:0;background:#EDEFF2">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EDEFF2;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#14202E">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border-radius:12px">
+<tr><td style="padding:18px 24px;border-bottom:1px solid #E3E6EA;font-size:17px;font-weight:800;letter-spacing:.03em">АВТО<span style="color:#1F4BFF">ВОЛЬТ 24</span></td></tr>
+{warn}
+<tr><td style="padding:24px 24px 4px"><div style="font-size:22px;font-weight:800;line-height:1.25">{title}</div>
+<div style="font-size:16px;color:#4A5666;margin-top:6px">{subtitle}</div></td></tr>
+<tr><td style="padding:12px 24px 8px">{body}</td></tr>
+{button}
+</table>
+<div style="font-size:12px;color:#6B7684;padding:14px 0">Автовольт 24 · письмо отправлено сервером записи</div>
+</td></tr></table></body></html>"""
+
+
+def mail_html(title, subtitle='', rows=(), text='', warn='', button=None):
+    """Письмо в фирменном виде. rows — пары (подпись, значение); значение-кортеж (текст, ссылка) делает ссылку."""
+    e = html.escape
+    cells = []
+    for label, val in rows:
+        v = f'<a href="{e(val[1])}" style="color:#1F4BFF;text-decoration:none">{e(val[0])}</a>' if isinstance(val, tuple) else e(val)
+        cells.append(f'<tr><td style="padding:8px 12px 8px 0;color:#6B7684;font-size:14px;vertical-align:top;width:120px">{e(label)}</td>'
+                     f'<td style="padding:8px 0;font-size:16px;font-weight:600;border-bottom:1px solid #EDEFF2">{v}</td></tr>')
+    body = (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{"".join(cells)}</table>' if cells else '')
+    if text:
+        body += f'<div style="font-size:15px;line-height:1.55;white-space:pre-wrap">{e(text)}</div>'
+    warn = (f'<tr><td style="padding:14px 24px;background:#FDECEC;color:#B3261E;font-weight:700;font-size:15px">{e(warn)}</td></tr>'
+            if warn else '')
+    button = (f'<tr><td style="padding:12px 24px 24px"><a href="{e(button[1])}" style="display:inline-block;background:#1F4BFF;color:#FFFFFF;'
+              f'text-decoration:none;font-weight:700;font-size:16px;padding:14px 22px;border-radius:10px">{e(button[0])}</a></td></tr>'
+              if button else '<tr><td style="padding:0 0 16px"></td></tr>')
+    return MAIL_HTML.format(warn=warn, title=e(title), subtitle=e(subtitle), body=body, button=button)
+
+
+def send_mail(to, subject, text, html_body=None):
     msg = EmailMessage()
     msg['From'], msg['To'], msg['Subject'] = CFG['SMTP_USER'], to, subject
     msg.set_content(text)
+    if html_body:
+        msg.add_alternative(html_body, subtype='html')
     with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=20) as s:
         s.login(CFG['SMTP_USER'], CFG['SMTP_PASSWORD'])
         s.send_message(msg)
@@ -337,8 +374,14 @@ def notify_booking(b, d, t, in_cal):
     if not in_cal:
         subject = '⚠ ' + subject
         lines = ['Календарь не ответил: заявка НЕ добавлена в календарь. Перезвоните клиенту и внесите её вручную.', ''] + lines
+    p = b['phone']
+    rows = [('Имя', b['name']), ('Телефон', (f'+7 ({p[2:5]}) {p[5:8]}-{p[8:10]}-{p[10:12]}', f'tel:{p}'))]
+    rows += [('Авто', b['car'])] * bool(b['car']) + [('Что случилось', b['problem'])] * bool(b['problem'])
+    page = mail_html(b['service'], f'{fmt_day(d)}, {t}', rows,
+                     warn='' if in_cal else 'Календарь не ответил: заявки НЕТ в календаре. Перезвоните клиенту и внесите её вручную.',
+                     button=('Позвонить клиенту', f"tel:{b['phone']}"))
     try:
-        send_mail(CFG['NOTIFY_TO'], subject, '\n'.join(lines))
+        send_mail(CFG['NOTIFY_TO'], subject, '\n'.join(lines), page)
     except (smtplib.SMTPException, OSError) as e:
         log(f'письмо о заявке не ушло: {e}')  # заявка уже в базе, утреннее письмо её покажет, если нет в календаре
 
@@ -640,7 +683,9 @@ def morning():
         lines += [f'  {fmt_day(date.fromisoformat(d))}, {t} — {s}, {n}, {p}' for d, t, s, n, p in lost]
     lines += ['', f'Новых заявок с сайта за сутки: {new}', '', *funnel(stats, yday), '', f'Сервер: {status}']
     count = 'нет данных' if events is None else len(events)
-    send_mail(CFG['NOTIFY_TO'], f"{'⚠ ' * bool(problems)}Автовольт 24, {fmt_day(today)}: записей {count}", '\n'.join(lines))
+    title = f'Сегодня, {fmt_day(today)}: записей {count}'
+    send_mail(CFG['NOTIFY_TO'], f"{'⚠ ' * bool(problems)}Автовольт 24, {fmt_day(today)}: записей {count}", '\n'.join(lines),
+              mail_html(title, f'Сервер: {status}', text='\n'.join(lines[1:]), warn='; '.join(problems)))
     if CFG.get('HEALTH_TO'):  # короткая сводка без данных клиентов
         send_mail(CFG['HEALTH_TO'], f"{'⚠ ' if problems else ''}Автовольт 24: {status}",
                   f'Сервер: {status}\nНовых заявок за сутки: {new}\nЗаходов на сайт вчера: {stats.get("view", 0)}'
