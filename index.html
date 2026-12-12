@@ -490,7 +490,7 @@
 
   /* Первый экран на бордо */
   /* Бархат: глубокое бордо, мягкий свет сверху слева, лёгкое зерно */
-  .hero {
+  .hero, .process {
     color: #fff;
     background:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E"),
@@ -510,6 +510,19 @@
   .hero .hours .dot { background: #5BE38A; }
   .svc .kicker { align-self: flex-start; background: #F5E1B0; color: var(--ink); padding: 3px 10px; border-radius: 6px; }
   .steps li::before { background: #F5E1B0; border-color: #F5E1B0; }
+  .checks { list-style: none; display: grid; gap: 8px; margin: -12px 0 28px; color: #fff; }
+  .checks li { display: flex; gap: 10px; align-items: baseline; }
+  .checks li::before { content: "✓"; color: var(--gold); font-weight: 800; }
+  .process .steps { margin: 28px 0 0; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 24px; }
+  .process .steps li { grid-template-columns: 1fr; gap: 12px; align-content: start; }
+  @media (max-width: 600px) { .process .steps { gap: 18px; } .process .steps li { grid-template-columns: 40px 1fr; gap: 14px; } }
+  .process .steps li::before { background: var(--gold); border-color: var(--gold); color: #2A0A12; width: 40px; height: 40px; font-size: 17px; }
+  .process .steps b { font-size: 18px; margin-bottom: 4px; }
+  .process .steps span { color: #E8C9CF; }
+  .ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 32px; }
+  .ask h2 { font-size: clamp(24px, 3vw, 30px); }
+  .ask p { color: var(--muted); max-width: 34em; }
+  @media (max-width: 600px) { .ask { padding: 24px; } .ask .btn { width: 100%; } }
 </style>
 </head>
 <body>
@@ -562,7 +575,12 @@
   <div class="wrap">
     <div>
       <h1>Ремонт, шиномонтаж и&nbsp;автоэлектрика <em>в&nbsp;одном боксе</em><span class="h1-sub">Автосервис в Новокузнецке, <a href="https://2gis.ru/novokuznetsk/firm/70000001081874571" target="_blank" rel="noopener">Кузнецкое шоссе, 1а к5</a></span></h1>
-      <p class="lead">Здесь работают СТО «Чип и Дейл» и автоэлектрик «Автовольт 24». Сначала находим причину и называем цену, ремонтируем после вашего согласия. Если проблема окажется не в электрике, машину не нужно перегонять в другой сервис.</p>
+      <p class="lead">Здесь работают СТО «Чип и Дейл» и автоэлектрик «Автовольт 24». Сначала находим причину и называем цену, ремонтируем после вашего согласия.</p>
+      <ul class="checks">
+        <li>Без лишней замены деталей</li>
+        <li>Два подъёмника и стенд развала</li>
+        <li>Выезд автоэлектрика, если машина не на ходу</li>
+      </ul>
       <div class="hero-actions">
         <a href="#booking" class="btn btn-primary">Записаться</a>
         <a href="tel:+79609069502" class="btn btn-ghost"><svg class="icon"><use href="#i-phone"/></svg><span class="call-short">Позвонить</span><span class="call-full">+7 (960) 906-95-02</span></a>
@@ -786,6 +804,31 @@
   </div>
 </section>
 
+<section class="block process" aria-labelledby="proc-title">
+  <div class="wrap">
+    <h2 id="proc-title">Как проходит ремонт</h2>
+    <ol class="steps">
+      <li><div><b>Заявка</b><span>Оставляете заявку на сайте или звоните и рассказываете, что с машиной</span></div></li>
+      <li><div><b>Диагностика</b><span>Находим причину неисправности</span></div></li>
+      <li><div><b>Согласование цены</b><span>Называем стоимость до начала работ, без вашего согласия не ремонтируем</span></div></li>
+      <li><div><b>Ремонт</b><span>Если нужен другой мастер, машина остаётся в том же боксе</span></div></li>
+      <li><div><b>Проверка</b><span>Проверяем результат вместе с вами и даём гарантию</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="ask-title">
+  <div class="wrap">
+    <div class="ask">
+      <div>
+        <h2 id="ask-title">Не знаете, в чём причина?</h2>
+        <p>Расскажите, что происходит с машиной. Подскажем, к кому из мастеров обратиться и с чего начать.</p>
+      </div>
+      <a href="#booking" class="btn btn-primary">Связаться с мастером</a>
+    </div>
+  </div>
+</section>
+
 <section class="block" aria-labelledby="faq-title">
   <div class="wrap faq">
     <h2 id="faq-title">Частые вопросы</h2>
@@ -825,12 +868,6 @@
     <div class="booking-aside">
       <h2 id="book-title">Запись в сервис</h2>
       <p>Выберите удобный день и напишите, что нужно сделать. Мы перезвоним и договоримся о времени. Если срочно, просто позвоните.</p>
-      <ol class="steps">
-        <li><div><b>Заявка</b><span>Вы выбираете удобный день</span></div></li>
-        <li><div><b>Звонок</b><span>Перезваниваем, уточняем, что с машиной, и согласуем время</span></div></li>
-        <li><div><b>Диагностика</b><span>Приезжаете в бокс, находим причину, называем цену</span></div></li>
-        <li><div><b>Ремонт</b><span>Ремонтируем и даём гарантию</span></div></li>
-      </ol>
       <a href="tel:+79609069502" class="btn btn-ghost"><svg class="icon"><use href="#i-phone"/></svg>+7 (960) 906-95-02</a>
     </div>
 
@@ -899,7 +936,7 @@
         <svg class="icon"><use href="#i-pin"/></svg><span>Новокузнецк, Кузнецкое шоссе, 1а, корпус 5</span>
       </a>
       <a class="contact" href="https://2gis.ru/novokuznetsk/geo/70000001117369117" target="_blank" rel="noopener"><img class="brand-ico" src="icons/2gis.svg" alt="" width="20" height="20"><span>Автовольт 24 в 2ГИС<small>Автоэлектрик</small></span></a>
-      <a class="contact" href="https://2gis.ru/novokuznetsk/firm/70000001081874571" target="_blank" rel="noopener"><span class="pbadge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span>Чип и Дейл в 2ГИС<small>СТО и шиномонтаж</small></span></a>
+      <a class="contact" href="https://2gis.ru/novokuznetsk/firm/70000001081874571" target="_blank" rel="noopener"><img class="brand-ico" src="icons/2gis.svg" alt="" width="20" height="20"><span>Чип и Дейл в 2ГИС<small>СТО и шиномонтаж</small></span></a>
     </div>
     <div>
       <strong>Режим работы</strong>
@@ -913,7 +950,7 @@
       <a class="contact" href="https://wa.me/79609069502" target="_blank" rel="noopener"><img class="brand-ico" src="icons/whatsapp.svg" alt="" width="20" height="20"><span>Написать в WhatsApp</span></a>
     </div>
   </div>
-  <div class="wrap legal-wrap"><div class="legal"><span>© <span id="year">2026</span> Автовольт 24</span><a href="privacy.html">Политика обработки персональных данных</a></div></div>
+  <div class="wrap legal-wrap"><div class="legal"><span>© <span id="year">2026</span> Автовольт 24 × Чип и Дейл</span><a href="privacy.html">Политика обработки персональных данных</a></div></div>
 </footer>
 
 <div class="callbar">
