@@ -7,7 +7,7 @@
 <meta name="description" content="Автоэлектрик в Новокузнецке: машина не заводится, садится аккумулятор или горит ошибка — приезжайте, найду причину и починю. Цену называю до ремонта, ежедневно 9:00–20:00. Тел. +7 (933) 194-77-10.">
 <link rel="canonical" href="https://xn--24-6kcia8ctb7ae3i.xn--p1ai/">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#EDEFF2">
+<meta name="theme-color" content="#F7F1EA">
 <meta name="format-detection" content="telephone=yes">
 <meta name="geo.region" content="RU-KEM">
 <meta name="geo.placename" content="Новокузнецк">
@@ -89,14 +89,15 @@
     font-weight: 400 900; font-style: normal; font-display: swap;
   }
   :root {
-    --page: #EDEFF2;
+    --page: #F7F1EA;
     --surface: #FFFFFF;
     --ink: #14202E;
     --muted: #4A5666;
-    --line: #C9CED6;
-    --accent: #0E7A5A;
-    --accent-dark: #0B4A3A;
-    --hero: #08392D;
+    --line: #E0D3C8;
+    --accent: #8E2A3B;
+    --accent-dark: #6E2534;
+    --hero: #4A1622;
+    --gold: #F2C14E;
     --wire-red: #D7262E;
     --wire-yellow: #FFC20E;
     --ok: #146C3A;
@@ -231,7 +232,7 @@
   }
   .input::placeholder { color: #8892A0; }
   .input:hover { border-color: #9AA3AF; }
-  .input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(14, 122, 90, .2); }
+  .input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(142, 42, 59, .2); }
   textarea.input { min-height: 76px; resize: vertical; }
   .field.has-error .input { border-color: var(--err); }
   .msg { font-size: 14px; color: var(--err); display: none; align-items: center; gap: 6px; }
@@ -303,7 +304,7 @@
   .status strong { display: block; color: var(--ink); }
 
   /* Подвал */
-  footer { background: #E3E6EA; padding: 40px 0 48px; margin-top: 32px; font-size: 15px; color: var(--muted); }
+  footer { background: #EFE4D8; padding: 40px 0 48px; margin-top: 32px; font-size: 15px; color: var(--muted); }
   footer .wrap { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 24px; }
   footer .wrap.legal-wrap { display: block; }
   footer .legal {
@@ -380,31 +381,32 @@
     }
   }
 
-  /* Первый экран на изумрудном */
-  /* Бархат: глубокий изумруд, мягкий свет сверху слева, лёгкое зерно */
+  /* Первый экран на бордо */
+  /* Бархат: глубокое бордо, мягкий свет сверху слева, лёгкое зерно */
   .hero {
     color: #fff;
     background:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E"),
-      radial-gradient(120% 90% at 15% 0%, #13684F 0%, transparent 60%),
-      radial-gradient(90% 80% at 100% 100%, #031F18 0%, transparent 65%),
+      radial-gradient(120% 90% at 15% 0%, #6E2534 0%, transparent 60%),
+      radial-gradient(90% 80% at 100% 100%, #2A0A12 0%, transparent 65%),
       var(--hero);
   }
-  .hero .lead, .hero .hours, .hero .rating { color: #BFE3D3; }
+  .hero .lead, .hero .hours, .hero .rating { color: #E8C9CF; }
   .hero .rating b { color: #fff; }
   .hero .h1-sub { color: var(--wire-yellow); }
-  .hero h1 em { font-style: normal; color: var(--wire-yellow); }
+  .hero h1 em { font-style: normal; color: var(--gold); }
+  .hero h1 { font-weight: 800; letter-spacing: -.015em; line-height: 1.06; }
   .hero .h1-sub { color: #fff; }
-  .hero .btn-primary { background: var(--wire-yellow); color: var(--ink); }
-  .hero .btn-primary:hover { background: #FFD54A; }
+  .hero .btn-primary { background: var(--gold); color: #2A0A12; }
+  .hero .btn-primary:hover { background: #F6CF6E; }
   .hero .btn-ghost { color: #fff; border-color: #fff; }
   .hero .btn-ghost:hover { background: #fff; color: var(--hero); }
   .hero .hours .dot { background: #5BE38A; }
-  .hero .schematic text { fill: #BFE3D3; }
+  .hero .schematic text { fill: #E8C9CF; }
   .hero .schematic [stroke="#14202E"] { stroke: #fff; }
   .hero .schematic [stroke-width="2"] { stroke: var(--ink); }
-  .svc .kicker { align-self: flex-start; background: var(--wire-yellow); color: var(--ink); padding: 3px 10px; border-radius: 6px; }
-  .steps li::before { background: var(--wire-yellow); border-color: var(--wire-yellow); }
+  .svc .kicker { align-self: flex-start; background: #F5E1B0; color: var(--ink); padding: 3px 10px; border-radius: 6px; }
+  .steps li::before { background: #F5E1B0; border-color: #F5E1B0; }
 </style>
 </head>
 <body>
