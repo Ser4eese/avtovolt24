@@ -173,7 +173,8 @@
   .head-msg a:hover { border-color: var(--ink); }
   .head-msg a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   .head-msg img { border-radius: 6px; }
-  @media (max-width: 560px) { .head-msg { display: none; } }  /* на телефоне MAX и WhatsApp в нижней панели */
+  @media (max-width: 820px) { .head-msg a { width: 44px; padding: 0; justify-content: center; } .head-msg span { display: none; } }  /* узко: только значки */
+  @media (max-width: 600px) { .head-msg { display: none; } }  /* на телефоне MAX и WhatsApp в нижней панели */
   .logo img { height: 34px; width: auto; }
 
   /* Первый экран */
@@ -563,8 +564,8 @@
   <div class="wrap">
     <div class="brands"><a class="logo" href="#"><img src="brand/logo/logo-horizontal.svg?v=2" alt="Автовольт 24" width="185" height="34"></a><span class="x" aria-hidden="true">×</span><span class="partner" title="Автосервис «Чип и Дейл» по тому же адресу"><span class="pbadge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>Чип и Дейл</span></div>
     <nav class="head-msg" aria-label="Написать">
-      <a href="https://max.ru/u/f9LHodD0cOKDA5FxwcKwiQdON6rwBulzHUfPq-6qDVKP1CBAsLZLSGiXCaI" target="_blank" rel="noopener"><img src="icons/max.png" alt="" width="22" height="22"><span>MAX</span></a>
-      <a href="https://wa.me/79609069502" target="_blank" rel="noopener"><img src="icons/whatsapp.svg" alt="" width="22" height="22"><span>WhatsApp</span></a>
+      <a href="https://max.ru/u/f9LHodD0cOKDA5FxwcKwiQdON6rwBulzHUfPq-6qDVKP1CBAsLZLSGiXCaI" target="_blank" rel="noopener" aria-label="Написать в MAX"><img src="icons/max.png" alt="" width="22" height="22"><span>MAX</span></a>
+      <a href="https://wa.me/79609069502" target="_blank" rel="noopener" aria-label="Написать в WhatsApp"><img src="icons/whatsapp.svg" alt="" width="22" height="22"><span>WhatsApp</span></a>
     </nav>
   </div>
 </header>
