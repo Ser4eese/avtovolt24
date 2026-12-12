@@ -305,13 +305,22 @@
   }
   .symptom .icon { color: var(--accent); }
   .symptom:hover { border-color: var(--ink); }
-  .tiles { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 20px; }
-  .tile { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 12px; padding: 0 0 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; font: inherit; font-weight: 700; font-size: 17px; line-height: 1.25; color: var(--ink); text-align: left; cursor: pointer; }
-  .tile img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; padding: 8% 0; background: #EFE5DA; display: block; }
-  .tile span { padding: 0 14px; }
-  .tile:hover { border-color: var(--ink); }
+  .tiles { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 20px; }
+  @media (max-width: 1040px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+  .tile { width: 100%; height: 100%; display: flex; align-items: center; gap: 14px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+  .tile img { flex: none; width: 56px; height: 56px; padding: 6px; background: #EFE5DA; border-radius: 12px; }
+  .t-body { display: grid; gap: 2px; min-width: 0; }
+  .t-title { font-weight: 700; font-size: 16px; line-height: 1.25; }
+  .t-desc { font-size: 14px; line-height: 1.3; color: var(--muted); }
+  .tile:hover { border-color: var(--accent); }
   .tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-  @media (max-width: 860px) { .tiles { grid-template-columns: repeat(2, 1fr); gap: 10px; } .tile { font-size: 15px; gap: 10px; padding-bottom: 12px; border-radius: 12px; } .tile span { padding: 0 10px; } }
+  @media (max-width: 600px) {
+    .tiles { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tile { flex-direction: column; align-items: flex-start; gap: 10px; padding: 10px; }
+    .tile img { width: 48px; height: 48px; padding: 5px; }
+    .t-title { font-size: 15px; }
+    .t-desc { font-size: 13px; }
+  }
   @media (max-width: 600px) {
     .symptoms { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .symptom { width: 100%; height: 100%; padding: 10px 12px; gap: 8px; font-size: 15px; line-height: 1.2; }
@@ -633,14 +642,14 @@
   <div class="wrap">
     <h2 id="srv-title">Услуги</h2>
     <ul class="tiles">
-      <li><button type="button" class="tile" data-text="Диагностика"><img src="icons/services/diagnostics.svg?v=2" alt="" width="96" height="96"><span>Диагностика</span></button></li>
-      <li><button type="button" class="tile" data-text="Автоэлектрика"><img src="icons/services/electrics.svg?v=2" alt="" width="96" height="96"><span>Автоэлектрика</span></button></li>
-      <li><button type="button" class="tile" data-text="Ремонт двигателя и КПП"><img src="icons/services/engine.svg?v=2" alt="" width="96" height="96"><span>Ремонт двигателя и КПП</span></button></li>
-      <li><button type="button" class="tile" data-text="Ходовая и сход-развал"><img src="icons/services/suspension.svg?v=2" alt="" width="96" height="96"><span>Ходовая и сход-развал</span></button></li>
-      <li><button type="button" class="tile" data-text="Шиномонтаж"><img src="icons/services/tires.svg?v=2" alt="" width="96" height="96"><span>Шиномонтаж</span></button></li>
-      <li><button type="button" class="tile" data-text="ТО и кондиционер"><img src="icons/services/service.svg?v=2" alt="" width="96" height="96"><span>ТО и кондиционер</span></button></li>
-      <li><button type="button" class="tile" data-text="Свет, сигнализации, ключи"><img src="icons/services/keys.svg?v=2" alt="" width="96" height="96"><span>Свет, сигнализации, ключи</span></button></li>
-      <li><button type="button" class="tile" data-text="Машина не на ходу, нужен выезд"><img src="icons/services/mobile.svg?v=2" alt="" width="96" height="96"><span>Выезд, если машина не на ходу</span></button></li>
+      <li><button type="button" class="tile" data-text="Диагностика"><img src="icons/services/diagnostics.svg?v=2" alt="" width="56" height="56"><span class="t-body"><span class="t-title">Диагностика</span><span class="t-desc">Сканер, поиск причины</span></span></button></li>
+      <li><button type="button" class="tile" data-text="Автоэлектрика"><img src="icons/services/electrics.svg?v=2" alt="" width="56" height="56"><span class="t-body"><span class="t-title">Автоэлектрика</span><span class="t-desc">Проводка, стартер, генератор</span></span></button></li>
+      <li><button type="button" class="tile" data-text="Ремонт двигателя и КПП"><img src="icons/services/engine.svg?v=2" alt="" width="56" height="56"><span class="t-body"><span class="t-title">Ремонт двигателя и КПП</span><span class="t-desc">Механика и коробка передач</span></span></button></li>
+      <li><button type="button" class="tile" data-text="Ходовая и сход-развал"><img src="icons/services/suspension.svg?v=2" alt="" width="56" height="56"><span class="t-body"><span class="t-title">Ходовая и сход-развал</span><span class="t-desc">Подвеска, развал-схождение</span></span></button></li>
+      <li><button type="button" class="tile" data-text="Шиномонтаж"><img src="icons/services/tires.svg?v=2" alt="" width="56" height="56"><span class="t-body"><span class="t-title">Шиномонтаж</span><span class="t-desc">Смена резины, балансировка</span></span></button></li>
+      <li><button type="button" class="tile" data-text="ТО и кондиционер"><img src="icons/services/service.svg?v=2" alt="" width="56" height="56"><span class="t-body"><span class="t-title">ТО и кондиционер</span><span class="t-desc">Масло, фильтры, заправка</span></span></button></li>
+      <li><button type="button" class="tile" data-text="Свет, сигнализации, ключи"><img src="icons/services/keys.svg?v=2" alt="" width="56" height="56"><span class="t-body"><span class="t-title">Свет, сигнализации, ключи</span><span class="t-desc">Установка и прошивка</span></span></button></li>
+      <li><button type="button" class="tile" data-text="Машина не на ходу, нужен выезд"><img src="icons/services/mobile.svg?v=2" alt="" width="56" height="56"><span class="t-body"><span class="t-title">Выезд к машине</span><span class="t-desc">Если машина не на ходу</span></span></button></li>
     </ul>
   </div>
 </section>
