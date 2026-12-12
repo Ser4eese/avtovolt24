@@ -181,14 +181,30 @@ with app.closing(app.db()) as con, con:
                     [(yday, 'view', f'{i:016x}') for i in range(7)] + [(yday, 'call', '1' * 16), (yday, 'sent', '2' * 16)])
 
 # --- утреннее письмо: старые заявки удаляются, сводка для себя без данных клиентов ---
+DELETED = []
+app.calendar_delete = DELETED.append
 with app.closing(app.db()) as con, con:
-    con.execute("INSERT INTO bookings(created, date, time, in_calendar) VALUES('2000-01-01T00:00:00', '2000-01-02', '10:00', 1)")
+    con.execute("INSERT INTO bookings(created, date, time, uid, in_calendar) VALUES('2000-01-01T00:00:00', '2000-01-02', '10:00', 'old1', 1)")
+    con.execute("INSERT INTO bookings(created, date, time, uid, in_calendar) VALUES('2000-01-01T00:00:00', '2000-01-02', '11:00', 'old2', 0)")
 app.morning()
+assert DELETED == ['old1'], DELETED  # из календаря удаляем только наши события, которые туда попали
 (to1, subj1, text1), (to2, subj2, text2) = MAIL[-2:]
 assert to1 == 'master@x' and 'не попали в календарь' in text1 and '9000000004' in text1 and subj1.startswith('⚠')
-assert to2 == 'me@x' and 'Удалено старых заявок: 1' in text2 and '+7' not in text2
+assert to2 == 'me@x' and 'Удалено старых заявок: 2' in text2 and '+7' not in text2
 assert 'Открыли страницу: 7' in text1 and 'Нажали на номер телефона: 1' in text1 and 'Заявка ушла: 1' in text1
 assert 'Заходов на сайт вчера: 7' in text2
+
+def refuse(uid):
+    raise app.CalendarError('DELETE -> HTTP 500')
+
+
+app.calendar_delete = refuse
+with app.closing(app.db()) as con, con:
+    con.execute("INSERT INTO bookings(created, date, time, uid, in_calendar) VALUES('2000-01-01T00:00:00', '2000-01-02', '12:00', 'old3', 1)")
+app.morning()
+with app.closing(app.db()) as con:
+    assert con.execute("SELECT COUNT(*) FROM bookings WHERE uid = 'old3'").fetchone()[0] == 1
+assert 'не удалось удалить старых событий' in MAIL[-1][2]
 
 srv.shutdown()
 print('ok')

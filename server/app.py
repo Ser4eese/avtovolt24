@@ -291,6 +291,15 @@ def calendar_create(uid, b, start):
         headers={'Content-Type': 'text/calendar; charset=utf-8', 'If-None-Match': '*'})
 
 
+def calendar_delete(uid):
+    """Удаляет событие, которое создал сам сервер (по uid заявки). События мастера не трогаем."""
+    try:
+        dav('DELETE', CFG['CALDAV_URL'].rstrip('/') + f'/{uid}.ics')
+    except CalendarError as e:
+        if 'HTTP 404' not in str(e):  # уже удалено вручную — тоже хорошо
+            raise
+
+
 def list_calendars():
     def propfind(url, prop, depth):
         return ET.fromstring(dav('PROPFIND', url, '<?xml version="1.0" encoding="utf-8"?><D:propfind xmlns:D="DAV:" '
@@ -588,9 +597,22 @@ def morning():
     except CalendarError as e:
         events = None
         problems.append(f'календарь недоступен ({e})')
+    # Заявки старше срока хранения: сначала их события в календаре (только наши, по uid), потом строки в базе
+    cutoff = utc_stamp(datetime.now(timezone.utc) - timedelta(days=CFG['RETENTION_DAYS']))
+    with closing(db()) as con:
+        old = con.execute('SELECT id, uid, in_calendar FROM bookings WHERE created < ?', (cutoff,)).fetchall()
+    gone = []
+    for rid, uid, in_cal in old:
+        try:
+            if in_cal and uid:
+                calendar_delete(uid)
+            gone.append((rid,))
+        except CalendarError as e:
+            log(f'старое событие не удалилось, попробую завтра: {e}')
+    if len(gone) < len(old):
+        problems.append(f'не удалось удалить старых событий из календаря: {len(old) - len(gone)}')
     with closing(db()) as con, con:
-        cutoff = utc_stamp(datetime.now(timezone.utc) - timedelta(days=CFG['RETENTION_DAYS']))
-        deleted = con.execute('DELETE FROM bookings WHERE created < ?', (cutoff,)).rowcount
+        deleted = con.executemany('DELETE FROM bookings WHERE id = ?', gone).rowcount
         new = con.execute('SELECT COUNT(*) FROM bookings WHERE created > ?',
                           (utc_stamp(datetime.now(timezone.utc) - timedelta(days=1)),)).fetchone()[0]
         lost = con.execute('SELECT date, time, service, name, phone FROM bookings WHERE in_calendar = 0 AND date >= ? '
