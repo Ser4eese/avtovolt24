@@ -440,7 +440,8 @@
       font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap;
     }
     .callbar .tab .icon, .callbar .tab .brand-ico { width: 20px; height: 20px; margin: 0; flex: none; }
-    .callbar .tab-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .callbar .tab-primary { background: var(--gold); border-color: var(--gold); color: #2A0A12; }  /* как в первом экране */
+    .callbar .tab-call { color: var(--accent); }
     .callbar .tab-icon { flex: 0 0 50px; }
     .callbar .tab { padding: 0 8px; }
     @media (max-width: 360px) {
@@ -810,8 +811,8 @@
 </footer>
 
 <div class="callbar">
-  <a href="tel:+79609069502" class="tab tab-primary"><svg class="icon"><use href="#i-phone"/></svg>Позвонить</a>
-  <a href="#booking" class="tab"><svg class="icon"><use href="#i-cal"/></svg>Записаться</a>
+  <a href="#booking" class="tab tab-primary"><svg class="icon"><use href="#i-cal"/></svg>Записаться</a>
+  <a href="tel:+79609069502" class="tab tab-call"><svg class="icon"><use href="#i-phone"/></svg>Позвонить</a>
   <a href="https://max.ru/u/f9LHodD0cOKDA5FxwcKwiQdON6rwBulzHUfPq-6qDVKP1CBAsLZLSGiXCaI" class="tab tab-icon" target="_blank" rel="noopener" aria-label="Написать в MAX"><img class="brand-ico" src="icons/max.png" alt="" width="22" height="22"></a>
   <a href="https://wa.me/79609069502" class="tab tab-icon" target="_blank" rel="noopener" aria-label="Написать в WhatsApp"><img class="brand-ico" src="icons/whatsapp.svg" alt="" width="22" height="22"></a>
 </div>
