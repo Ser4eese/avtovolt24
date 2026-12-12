@@ -396,7 +396,7 @@ def ip_hash(con, ip):
 
 # Что присылает сайт: один раз за просмотр страницы, без IP, без cookies и без содержимого полей
 SERVICES = {'svc_engine': 'Двигатели и трансмиссия', 'svc_suspension': 'Ходовая', 'svc_tires': 'Шиномонтаж',
-            'svc_service': 'ТО', 'svc_diag': 'Диагностика', 'svc_electrics': 'Автоэлектрика',
+            'svc_service': 'ТО', 'svc_diag': 'Диагностика', 'svc_electrics': 'Проводка и генератор',
             'svc_keys': 'Свет и ключи', 'svc_mobile': 'Выезд'}
 PAGE_EVENTS = {'view', 'view_bot', 'call', 'booking_seen', 'form_start', 'f_name', 'f_phone', 'f_day',
                'f_consent', 'submit', 'submit_invalid', 'sent', 'send_error',
