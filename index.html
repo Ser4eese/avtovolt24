@@ -467,14 +467,14 @@
     .callbar {
       display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; gap: 6px;
       padding: 8px max(12px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-      background: var(--page); border-top: 1px solid var(--line);
+      background: var(--hero); border-top: 1px solid #2A0A12; box-shadow: 0 -6px 20px rgba(42, 10, 18, .25);
       transform: translateY(100%); opacity: 0; visibility: hidden;
       transition: transform .35s cubic-bezier(.2, .8, .2, 1), opacity .25s ease, visibility 0s .35s;
     }
     .callbar.is-shown { transform: none; opacity: 1; visibility: visible; transition: transform .35s cubic-bezier(.2, .8, .2, 1), opacity .25s ease; }
     .callbar .tab {
       flex: 1 1 0; min-width: 0; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 8px;
-      border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink);
+      border: 1px solid transparent; border-radius: 12px; background: var(--surface); color: var(--ink);
       font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap;
     }
     .callbar .tab .icon, .callbar .tab .brand-ico { width: 20px; height: 20px; margin: 0; flex: none; }
