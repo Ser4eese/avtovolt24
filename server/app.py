@@ -337,7 +337,7 @@ MAIL_HTML = """<!doctype html><html><body style="margin:0;padding:0;background:#
 </td></tr></table></body></html>"""
 
 
-def mail_html(title, subtitle='', rows=(), text='', warn='', button=None):
+def mail_html(title, subtitle='', rows=(), text='', warn='', button=None, extra=''):
     """Письмо в фирменном виде. rows — пары (подпись, значение); значение-кортеж (текст, ссылка) делает ссылку."""
     e = html.escape
     cells = []
@@ -348,12 +348,34 @@ def mail_html(title, subtitle='', rows=(), text='', warn='', button=None):
     body = (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{"".join(cells)}</table>' if cells else '')
     if text:
         body += f'<div style="font-size:15px;line-height:1.55;white-space:pre-wrap">{e(text)}</div>'
+    body += extra  # уже собранный нами HTML (mail_section, mail_tiles)
     warn = (f'<tr><td style="padding:14px 24px;background:#FDECEC;color:#B3261E;font-weight:700;font-size:15px">{e(warn)}</td></tr>'
             if warn else '')
     button = (f'<tr><td style="padding:12px 24px 24px"><a href="{e(button[1])}" style="display:inline-block;background:#1F4BFF;color:#FFFFFF;'
               f'text-decoration:none;font-weight:700;font-size:16px;padding:14px 22px;border-radius:10px">{e(button[0])}</a></td></tr>'
               if button else '<tr><td style="padding:0 0 16px"></td></tr>')
     return MAIL_HTML.format(warn=warn, title=e(title), subtitle=e(subtitle), body=body, button=button)
+
+
+
+def mail_section(title, rows, note=''):
+    """Заголовок раздела и строки (подпись, значение); всё экранируется."""
+    e = html.escape
+    cells = ''.join(f'<tr><td style="padding:7px 12px 7px 0;font-size:15px;border-bottom:1px solid #EDEFF2">{e(str(a))}</td>'
+                    f'<td style="padding:7px 0;font-size:15px;font-weight:700;text-align:right;border-bottom:1px solid #EDEFF2;'
+                    f'white-space:nowrap">{e(str(b))}</td></tr>' for a, b in rows)
+    note = f'<div style="font-size:12px;color:#6B7684;margin-top:6px">{e(note)}</div>' if note else ''
+    return (f'<div style="margin-top:20px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B7684">'
+            f'{e(title)}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">{cells}</table>{note}')
+
+
+def mail_tiles(items):
+    """Плитки с крупными цифрами: [(число, подпись), ...]."""
+    e = html.escape
+    tds = ''.join(f'<td style="padding:4px" width="{100 // len(items)}%"><div style="background:#F3F5F8;border-radius:10px;padding:12px">'
+                  f'<div style="font-size:26px;font-weight:800;color:#1F4BFF">{e(str(n))}</div>'
+                  f'<div style="font-size:13px;color:#4A5666">{e(label)}</div></div></td>' for n, label in items)
+    return f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px -4px 0"><tr>{tds}</tr></table>'
 
 
 def send_mail(to, subject, text, html_body=None):
@@ -684,12 +706,34 @@ def morning():
     lines += ['', f'Новых заявок с сайта за сутки: {new}', '', *funnel(stats, yday), '', f'Сервер: {status}']
     count = 'нет данных' if events is None else len(events)
     title = f'Сегодня, {fmt_day(today)}: записей {count}'
+    g = stats.get
+    if events is None:
+        day_rows = [('Календарь не ответил', '—')]
+    else:
+        day_rows = [('весь день' if e - s >= timedelta(days=1) else f'{s.astimezone(TZ):%H:%M}–{e.astimezone(TZ):%H:%M}', t)
+                    for s, e, t in events] or [('Записей нет', '')]
+    extra = mail_section('Записи на сегодня', day_rows)
+    if lost:
+        extra += mail_section('Не попали в календарь', [(f'{fmt_day(date.fromisoformat(d))}, {t}', f'{s_}, {n}, {p_}')
+                                                        for d, t, s_, n, p_ in lost], 'Если уже внесли вручную, не обращайте внимания')
+    extra += f'<div style="margin-top:20px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B7684">Сайт вчера, {fmt_day(yday)}</div>'
+    extra += mail_tiles([(g('view', 0), 'заходов'), (g('call', 0), 'нажали на номер'), (new, 'заявок за сутки')])
+    extra += mail_section('Как шли к записи', [
+        ('Долистали до записи', g('booking_seen', 0)), ('Начали заполнять форму', g('form_start', 0)),
+        ('Заполнили имя / телефон', f"{g('f_name', 0)} / {g('f_phone', 0)}"),
+        ('Выбрали день / время', f"{g('f_day', 0)} / {g('f_time', 0)}"), ('Отметили согласие', g('f_consent', 0)),
+        ('Нажали «Отправить»', g('submit', 0)), ('Не прошли проверку полей', g('submit_invalid', 0)),
+        ('Заявка ушла', g('sent', 0)), ('Время уже заняли', g('taken', 0)), ('Ошибка отправки', g('send_error', 0))])
+    extra += mail_section('Боты', [('Заходов', g('view_bot', 0)), ('Попались в ловушку формы', g('honeypot', 0)),
+                                   ('Упёрлись в лимит заявок', g('limit', 0))], 'Боты без JavaScript сюда не попадают')
     send_mail(CFG['NOTIFY_TO'], f"{'⚠ ' * bool(problems)}Автовольт 24, {fmt_day(today)}: записей {count}", '\n'.join(lines),
-              mail_html(title, f'Сервер: {status}', text='\n'.join(lines[1:]), warn='; '.join(problems)))
+              mail_html(title, f'Сервер: {status}', warn='; '.join(problems), extra=extra))
     if CFG.get('HEALTH_TO'):  # короткая сводка без данных клиентов
         send_mail(CFG['HEALTH_TO'], f"{'⚠ ' if problems else ''}Автовольт 24: {status}",
-                  f'Сервер: {status}\nНовых заявок за сутки: {new}\nЗаходов на сайт вчера: {stats.get("view", 0)}'
-                  f'\nУдалено старых заявок: {deleted}')
+                  f'Сервер: {status}\nНовых заявок за сутки: {new}\nЗаходов на сайт вчера: {g("view", 0)}'
+                  f'\nУдалено старых заявок: {deleted}',
+                  mail_html('Сервер записи', status, warn='; '.join(problems),
+                            extra=mail_tiles([(new, 'заявок за сутки'), (g('view', 0), 'заходов вчера'), (deleted, 'удалено старых')])))
 
 
 if __name__ == '__main__':
