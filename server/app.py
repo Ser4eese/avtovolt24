@@ -395,8 +395,13 @@ def ip_hash(con, ip):
 # ---------- статистика ----------
 
 # Что присылает сайт: один раз за просмотр страницы, без IP, без cookies и без содержимого полей
+SERVICES = {'svc_engine': 'Двигатель и КПП', 'svc_suspension': 'Ходовая', 'svc_tires': 'Шиномонтаж',
+            'svc_service': 'ТО', 'svc_diag': 'Диагностика', 'svc_electrics': 'Автоэлектрика',
+            'svc_keys': 'Свет и ключи', 'svc_mobile': 'Выезд'}
 PAGE_EVENTS = {'view', 'view_bot', 'call', 'booking_seen', 'form_start', 'f_name', 'f_phone', 'f_day',
-               'f_consent', 'submit', 'submit_invalid', 'sent', 'send_error'}
+               'f_consent', 'submit', 'submit_invalid', 'sent', 'send_error',
+               'cta_hero', 'cta_bar', 'cta_ask', 'msg_max', 'msg_wa', 'gis',
+               'host_avtovolt', 'host_chipdale'} | set(SERVICES)
 BOT_UA = re.compile(r'bot|crawl|spider|slurp|headless|phantom|python|curl|wget|httpclient|java/|go-http|scrapy', re.I)
 MAX_EVENTS_PER_DAY = 50_000  # чтобы флуд не раздул базу
 EVENTS_KEEP_DAYS = 90
@@ -445,8 +450,14 @@ def track(name, visit=None):
 def funnel(stats, day):
     g = stats.get
     return [f'Сайт вчера, {fmt_day(day)}:',
-            f'  Посетителей: {g("view", 0)}',
+            f'  Посетителей: {g("view", 0)} (зашли через автовольт24.рф {g("host_avtovolt", 0)}'
+            f' · chip-dale.online {g("host_chipdale", 0)})',
             f'  Нажали на номер телефона: {g("call", 0)}',
+            f'  Нажали «Записаться»: первый экран {g("cta_hero", 0)} · нижняя панель {g("cta_bar", 0)}'
+            f' · «Связаться с мастером» {g("cta_ask", 0)}',
+            f'  Написали: MAX {g("msg_max", 0)} · WhatsApp {g("msg_wa", 0)} · открыли 2ГИС {g("gis", 0)}',
+            '  Услуги: ' + (' · '.join(f'{t} {g(k)}' for k, t in sorted(SERVICES.items(), key=lambda kv: -g(kv[0], 0)) if g(k))
+                            or 'никто не нажимал'),
             f'  Долистали до записи: {g("booking_seen", 0)}',
             f'  Начали заполнять форму: {g("form_start", 0)}',
             f'    заполнили: имя {g("f_name", 0)} · телефон {g("f_phone", 0)} · день {g("f_day", 0)}'

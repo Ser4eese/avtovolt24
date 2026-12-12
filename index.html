@@ -183,7 +183,8 @@
   .hero h1 { font-size: clamp(34px, 4.1vw, 52px); line-height: 1.02; font-weight: 900; letter-spacing: -.035em; margin-bottom: 20px; }
   .hero .lead { font-size: 19px; color: var(--muted); max-width: 30em; margin-bottom: 32px; }
   .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-  .hours { margin-top: 20px; font-size: 15px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .hours { margin-top: 20px; font-size: 15px; color: var(--muted); display: flex; align-items: baseline; gap: 8px; }
+  .hours .dot { flex: none; transform: translateY(-1px); }
   .hours .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
   .h1-sub a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   .h1-sub a:hover { text-decoration-thickness: 2px; }
@@ -474,7 +475,8 @@
     body { font-size: 16px; }
     footer { padding-bottom: calc(48px + 76px + env(safe-area-inset-bottom)); }
     .wrap { padding: 0 16px; }
-    .hero-actions .btn { flex: 1 1 100%; }
+    .hero-actions { flex-wrap: nowrap; gap: 10px; }
+    .hero-actions .btn { flex: 1 1 0; min-width: 0; padding: 0 12px; font-size: 16px; gap: 8px; }
     .sheet { padding: 0; border: 0; border-radius: 0; background: none; }
     .booking-aside .steps, .booking-aside > .btn { display: none; }
     .day > span { padding: 8px 0 9px; }
@@ -502,6 +504,11 @@
     .callbar .tab-call { color: var(--accent); }
     .callbar .tab-icon { flex: 0 0 50px; }
     .callbar .tab { padding: 0 8px; }
+    @media (max-width: 380px) {
+      .hero-actions .btn .icon { display: none; }
+      .callbar .tab { font-size: 14px; padding: 0 4px; }
+      .callbar { gap: 6px; }
+    }
     @media (max-width: 360px) {
       .callbar .tab:not(.tab-icon) .icon { display: none; }
       .callbar .tab-icon { flex-basis: 46px; }
@@ -602,7 +609,7 @@
         <li>Возможность выезда специалиста, если автомобиль не на ходу</li>
       </ul>
       <div class="hero-actions">
-        <a href="#booking" class="btn btn-primary">Записаться</a>
+        <a href="#booking" class="btn btn-primary" data-ev="cta_hero"><svg class="icon"><use href="#i-cal"/></svg>Записаться</a>
         <a href="tel:+79609069502" class="btn btn-ghost"><svg class="icon"><use href="#i-phone"/></svg><span class="call-short">Позвонить</span><span class="call-full">+7 (960) 906-95-02</span></a>
       </div>
       <p class="hours"><span class="dot" aria-hidden="true"></span>Пн–пт 9:00–20:00, в выходные — по предварительной записи</p>
@@ -642,16 +649,16 @@
     <h2 id="srv-title">Услуги</h2>
     <div class="svc-cols">
       <div class="svc-col"><ul class="tiles">
-        <li><button type="button" class="tile" data-text="Ремонт двигателя и КПП"><img src="icons/services/engine.svg?v=2" alt="" width="40" height="40"><span class="t-title">Двигатель и КПП</span><span class="t-desc">механика, коробка передач</span><span class="t-go" aria-hidden="true">→</span></button></li>
-        <li><button type="button" class="tile" data-text="Ходовая и сход-развал"><img src="icons/services/suspension.svg?v=2" alt="" width="40" height="40"><span class="t-title">Ходовая и сход-развал</span><span class="t-desc">подвеска, развал-схождение</span><span class="t-go" aria-hidden="true">→</span></button></li>
-        <li><button type="button" class="tile" data-text="Шиномонтаж"><img src="icons/services/tires.svg?v=2" alt="" width="40" height="40"><span class="t-title">Шиномонтаж</span><span class="t-desc">смена резины, балансировка</span><span class="t-go" aria-hidden="true">→</span></button></li>
-        <li><button type="button" class="tile" data-text="ТО и кондиционер"><img src="icons/services/service.svg?v=2" alt="" width="40" height="40"><span class="t-title">ТО и кондиционер</span><span class="t-desc">масло, фильтры, заправка</span><span class="t-go" aria-hidden="true">→</span></button></li>
+        <li><button type="button" class="tile" data-text="Ремонт двигателя и КПП" data-ev="svc_engine"><img src="icons/services/engine.svg?v=2" alt="" width="40" height="40"><span class="t-title">Двигатель и КПП</span><span class="t-desc">механика, коробка передач</span><span class="t-go" aria-hidden="true">→</span></button></li>
+        <li><button type="button" class="tile" data-text="Ходовая и сход-развал" data-ev="svc_suspension"><img src="icons/services/suspension.svg?v=2" alt="" width="40" height="40"><span class="t-title">Ходовая и сход-развал</span><span class="t-desc">подвеска, развал-схождение</span><span class="t-go" aria-hidden="true">→</span></button></li>
+        <li><button type="button" class="tile" data-text="Шиномонтаж" data-ev="svc_tires"><img src="icons/services/tires.svg?v=2" alt="" width="40" height="40"><span class="t-title">Шиномонтаж</span><span class="t-desc">смена резины, балансировка</span><span class="t-go" aria-hidden="true">→</span></button></li>
+        <li><button type="button" class="tile" data-text="ТО и кондиционер" data-ev="svc_service"><img src="icons/services/service.svg?v=2" alt="" width="40" height="40"><span class="t-title">ТО и кондиционер</span><span class="t-desc">масло, фильтры, заправка</span><span class="t-go" aria-hidden="true">→</span></button></li>
       </ul></div>
       <div class="svc-col"><ul class="tiles">
-        <li><button type="button" class="tile" data-text="Диагностика"><img src="icons/services/diagnostics.svg?v=2" alt="" width="40" height="40"><span class="t-title">Диагностика</span><span class="t-desc">сканер, поиск причины</span><span class="t-go" aria-hidden="true">→</span></button></li>
-        <li><button type="button" class="tile" data-text="Автоэлектрика"><img src="icons/services/electrics.svg?v=2" alt="" width="40" height="40"><span class="t-title">Проводка и генератор</span><span class="t-desc">стартер, замыкания, утечки</span><span class="t-go" aria-hidden="true">→</span></button></li>
-        <li><button type="button" class="tile" data-text="Свет, сигнализации, ключи"><img src="icons/services/keys.svg?v=2" alt="" width="40" height="40"><span class="t-title">Свет, сигнализации, ключи</span><span class="t-desc">установка, прошивка</span><span class="t-go" aria-hidden="true">→</span></button></li>
-        <li><button type="button" class="tile" data-text="Машина не на ходу, нужен выезд"><img src="icons/services/mobile.svg?v=2" alt="" width="40" height="40"><span class="t-title">Выезд к машине</span><span class="t-desc">если машина не на ходу</span><span class="t-go" aria-hidden="true">→</span></button></li>
+        <li><button type="button" class="tile" data-text="Диагностика" data-ev="svc_diag"><img src="icons/services/diagnostics.svg?v=2" alt="" width="40" height="40"><span class="t-title">Диагностика</span><span class="t-desc">сканер, поиск причины</span><span class="t-go" aria-hidden="true">→</span></button></li>
+        <li><button type="button" class="tile" data-text="Автоэлектрика" data-ev="svc_electrics"><img src="icons/services/electrics.svg?v=2" alt="" width="40" height="40"><span class="t-title">Автоэлектрика</span><span class="t-desc">проводка, стартер и генератор</span><span class="t-go" aria-hidden="true">→</span></button></li>
+        <li><button type="button" class="tile" data-text="Свет, сигнализации, ключи" data-ev="svc_keys"><img src="icons/services/keys.svg?v=2" alt="" width="40" height="40"><span class="t-title">Свет, сигнализации, ключи</span><span class="t-desc">установка, прошивка</span><span class="t-go" aria-hidden="true">→</span></button></li>
+        <li><button type="button" class="tile" data-text="Машина не на ходу, нужен выезд" data-ev="svc_mobile"><img src="icons/services/mobile.svg?v=2" alt="" width="40" height="40"><span class="t-title">Выезд к машине</span><span class="t-desc">если машина не на ходу</span><span class="t-go" aria-hidden="true">→</span></button></li>
       </ul></div>
     </div>
   </div>
@@ -865,7 +872,7 @@
         <h2 id="ask-title">Не знаете, в чём причина?</h2>
         <p>Расскажите, что происходит с машиной. Подскажем, к кому из мастеров обратиться и с чего начать.</p>
       </div>
-      <a href="#booking" class="btn btn-primary">Связаться с мастером</a>
+      <a href="#booking" class="btn btn-primary" data-ev="cta_ask">Связаться с мастером</a>
     </div>
   </div>
 </section>
@@ -990,7 +997,7 @@
 </footer>
 
 <div class="callbar">
-  <a href="#booking" class="tab tab-primary"><svg class="icon"><use href="#i-cal"/></svg>Записаться</a>
+  <a href="#booking" class="tab tab-primary" data-ev="cta_bar"><svg class="icon"><use href="#i-cal"/></svg>Записаться</a>
   <a href="tel:+79609069502" class="tab tab-call"><svg class="icon"><use href="#i-phone"/></svg>Позвонить</a>
   <a href="https://max.ru/u/f9LHodD0cOKDA5FxwcKwiQdON6rwBulzHUfPq-6qDVKP1CBAsLZLSGiXCaI" class="tab tab-icon" target="_blank" rel="noopener" aria-label="Написать в MAX"><img class="brand-ico" src="icons/max.png" alt="" width="22" height="22"></a>
   <a href="https://wa.me/79609069502" class="tab tab-icon" target="_blank" rel="noopener" aria-label="Написать в WhatsApp"><img class="brand-ico" src="icons/whatsapp.svg" alt="" width="22" height="22"></a>
@@ -1182,7 +1189,14 @@
     try { navigator.sendBeacon('/api/event', JSON.stringify({ e, v: visit })); } catch {}
   }
   track(navigator.webdriver ? 'view_bot' : 'view');
+  if (!navigator.webdriver) track(location.hostname.endsWith('chip-dale.online') ? 'host_chipdale' : 'host_avtovolt');
   document.querySelectorAll('a[href^="tel:"]').forEach(a => a.addEventListener('click', () => track('call')));
+  document.querySelectorAll('[data-ev]').forEach(el => el.addEventListener('click', () => track(el.dataset.ev)));
+  const OUT = [['max.ru', 'msg_max'], ['wa.me', 'msg_wa'], ['2gis.ru', 'gis']];
+  document.querySelectorAll('a[href^="http"]').forEach(a => {
+    const hit = OUT.find(([host]) => a.hostname.endsWith(host));
+    if (hit) a.addEventListener('click', () => track(hit[1]));
+  });
   new IntersectionObserver((entries, io) => {
     if (entries.some(x => x.isIntersecting)) { track('booking_seen'); io.disconnect(); }
   }).observe(form);
