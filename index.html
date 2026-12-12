@@ -305,22 +305,22 @@
   }
   .symptom .icon { color: var(--accent); }
   .symptom:hover { border-color: var(--ink); }
-  .tiles { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 20px; }
-  @media (max-width: 1040px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
-  .tile { width: 100%; height: 100%; display: flex; align-items: center; gap: 14px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
-  .tile img { flex: none; width: 56px; height: 56px; padding: 6px; background: #EFE5DA; border-radius: 12px; }
-  .t-body { display: grid; gap: 2px; min-width: 0; }
-  .t-title { font-weight: 700; font-size: 16px; line-height: 1.25; }
-  .t-desc { font-size: 14px; line-height: 1.3; color: var(--muted); }
-  .tile:hover { border-color: var(--accent); }
-  .tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-  @media (max-width: 600px) {
-    .tiles { grid-template-columns: 1fr 1fr; gap: 8px; }
-    .tile { flex-direction: column; align-items: flex-start; gap: 10px; padding: 10px; }
-    .tile img { width: 48px; height: 48px; padding: 5px; }
-    .t-title { font-size: 15px; }
-    .t-desc { font-size: 13px; }
-  }
+  .svc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; margin-top: 24px; }
+  .svc-head { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); padding-bottom: 10px; border-bottom: 2px solid var(--ink); }
+  .tiles { list-style: none; }
+  .tiles li { border-bottom: 1px solid var(--line); }
+  .tile { width: 100%; display: grid; grid-template-columns: 40px 1fr auto; grid-template-areas: "i t g" "i d g"; column-gap: 16px; align-items: center;
+    padding: 14px 4px; background: none; border: 0; font: inherit; color: var(--ink); text-align: left; cursor: pointer; transition: background-color .15s ease; }
+  .tile img { grid-area: i; width: 40px; height: 40px; }
+  .t-title { grid-area: t; font-weight: 700; font-size: 17px; line-height: 1.25; }
+  .t-desc { grid-area: d; font-size: 15px; line-height: 1.3; color: var(--muted); }
+  .t-go { grid-area: g; font-size: 20px; color: var(--accent); opacity: .35; transition: transform .15s ease, opacity .15s ease; }
+  .tile:hover { background: #F1E8DE; }
+  .tile:hover .t-go { opacity: 1; transform: translateX(3px); }
+  .tile:active { background: #EADDCF; }
+  .tile:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+  @media (max-width: 860px) { .svc-cols { grid-template-columns: 1fr; gap: 28px; } }
+  @media (prefers-reduced-motion: reduce) { .tile, .t-go { transition: none; } }
   @media (max-width: 600px) {
     .symptoms { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .symptom { width: 100%; height: 100%; padding: 10px 12px; gap: 8px; font-size: 15px; line-height: 1.2; }
@@ -641,16 +641,20 @@
 <section class="block" aria-labelledby="srv-title">
   <div class="wrap">
     <h2 id="srv-title">Услуги</h2>
-    <ul class="tiles">
-      <li><button type="button" class="tile" data-text="Диагностика"><img src="icons/services/diagnostics.svg?v=2" alt="" width="56" height="56"><span class="t-body"><span class="t-title">Диагностика</span><span class="t-desc">Сканер, поиск причины</span></span></button></li>
-      <li><button type="button" class="tile" data-text="Автоэлектрика"><img src="icons/services/electrics.svg?v=2" alt="" width="56" height="56"><span class="t-body"><span class="t-title">Автоэлектрика</span><span class="t-desc">Проводка, стартер, генератор</span></span></button></li>
-      <li><button type="button" class="tile" data-text="Ремонт двигателя и КПП"><img src="icons/services/engine.svg?v=2" alt="" width="56" height="56"><span class="t-body"><span class="t-title">Ремонт двигателя и КПП</span><span class="t-desc">Механика и коробка передач</span></span></button></li>
-      <li><button type="button" class="tile" data-text="Ходовая и сход-развал"><img src="icons/services/suspension.svg?v=2" alt="" width="56" height="56"><span class="t-body"><span class="t-title">Ходовая и сход-развал</span><span class="t-desc">Подвеска, развал-схождение</span></span></button></li>
-      <li><button type="button" class="tile" data-text="Шиномонтаж"><img src="icons/services/tires.svg?v=2" alt="" width="56" height="56"><span class="t-body"><span class="t-title">Шиномонтаж</span><span class="t-desc">Смена резины, балансировка</span></span></button></li>
-      <li><button type="button" class="tile" data-text="ТО и кондиционер"><img src="icons/services/service.svg?v=2" alt="" width="56" height="56"><span class="t-body"><span class="t-title">ТО и кондиционер</span><span class="t-desc">Масло, фильтры, заправка</span></span></button></li>
-      <li><button type="button" class="tile" data-text="Свет, сигнализации, ключи"><img src="icons/services/keys.svg?v=2" alt="" width="56" height="56"><span class="t-body"><span class="t-title">Свет, сигнализации, ключи</span><span class="t-desc">Установка и прошивка</span></span></button></li>
-      <li><button type="button" class="tile" data-text="Машина не на ходу, нужен выезд"><img src="icons/services/mobile.svg?v=2" alt="" width="56" height="56"><span class="t-body"><span class="t-title">Выезд к машине</span><span class="t-desc">Если машина не на ходу</span></span></button></li>
-    </ul>
+    <div class="svc-cols">
+      <div class="svc-col"><h3 class="svc-head">СТО</h3><ul class="tiles">
+        <li><button type="button" class="tile" data-text="Ремонт двигателя и КПП"><img src="icons/services/engine.svg?v=2" alt="" width="40" height="40"><span class="t-title">Двигатель и КПП</span><span class="t-desc">механика, коробка передач</span><span class="t-go" aria-hidden="true">→</span></button></li>
+        <li><button type="button" class="tile" data-text="Ходовая и сход-развал"><img src="icons/services/suspension.svg?v=2" alt="" width="40" height="40"><span class="t-title">Ходовая и сход-развал</span><span class="t-desc">подвеска, развал-схождение</span><span class="t-go" aria-hidden="true">→</span></button></li>
+        <li><button type="button" class="tile" data-text="Шиномонтаж"><img src="icons/services/tires.svg?v=2" alt="" width="40" height="40"><span class="t-title">Шиномонтаж</span><span class="t-desc">смена резины, балансировка</span><span class="t-go" aria-hidden="true">→</span></button></li>
+        <li><button type="button" class="tile" data-text="ТО и кондиционер"><img src="icons/services/service.svg?v=2" alt="" width="40" height="40"><span class="t-title">ТО и кондиционер</span><span class="t-desc">масло, фильтры, заправка</span><span class="t-go" aria-hidden="true">→</span></button></li>
+      </ul></div>
+      <div class="svc-col"><h3 class="svc-head">Автоэлектрика</h3><ul class="tiles">
+        <li><button type="button" class="tile" data-text="Диагностика"><img src="icons/services/diagnostics.svg?v=2" alt="" width="40" height="40"><span class="t-title">Диагностика</span><span class="t-desc">сканер, поиск причины</span><span class="t-go" aria-hidden="true">→</span></button></li>
+        <li><button type="button" class="tile" data-text="Автоэлектрика"><img src="icons/services/electrics.svg?v=2" alt="" width="40" height="40"><span class="t-title">Проводка и генератор</span><span class="t-desc">стартер, замыкания, утечки</span><span class="t-go" aria-hidden="true">→</span></button></li>
+        <li><button type="button" class="tile" data-text="Свет, сигнализации, ключи"><img src="icons/services/keys.svg?v=2" alt="" width="40" height="40"><span class="t-title">Свет, сигнализации, ключи</span><span class="t-desc">установка, прошивка</span><span class="t-go" aria-hidden="true">→</span></button></li>
+        <li><button type="button" class="tile" data-text="Машина не на ходу, нужен выезд"><img src="icons/services/mobile.svg?v=2" alt="" width="40" height="40"><span class="t-title">Выезд к машине</span><span class="t-desc">если машина не на ходу</span><span class="t-go" aria-hidden="true">→</span></button></li>
+      </ul></div>
+    </div>
   </div>
 </section>
 
