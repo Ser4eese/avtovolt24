@@ -31,6 +31,12 @@ __DOMAIN__, chip-dale.online {
 
 	handle {
 		root * /var/www/avtovolt
+		# С chip-dale.online отдаём иконку «Чип и Дейл» по тем же адресам
+		@cdicon {
+			host chip-dale.online
+			path /icons/favicon.svg /icons/favicon.ico /icons/apple-touch-icon.png
+		}
+		rewrite @cdicon /icons/cd/{http.request.uri.path.file}
 		@static path /photos/* /fonts/* /icons/* /brand/*
 		header @static Cache-Control "public, max-age=604800"
 		@page path / *.html *.txt *.xml

@@ -186,7 +186,7 @@ assert beacon({'e': 'view', 'v': v1}) == 204          # повтор с той �
 assert beacon({'e': 'view', 'v': 'c' * 16}) == 204    # тот же человек открыл страницу снова: не считается
 assert beacon({'e': 'view', 'v': v2}, ua='Googlebot/2.1') == 204
 assert beacon({'e': 'f_phone', 'v': v1}, ctype='application/json') == 204
-assert beacon({'e': 'svc_tires', 'v': v1}) == 204 and beacon({'e': 'host_chipdale', 'v': v1}) == 204
+assert beacon({'e': 'svc_ac', 'v': v1}) == 204 and beacon({'e': 'host_chipdale', 'v': v1}) == 204
 assert beacon({'e': 'drop_table', 'v': v1}) == 400    # только известные события
 assert beacon({'e': 'view', 'v': 'не-hex'}) == 400
 assert beacon({'e': 'honeypot', 'v': v1}) == 400      # служебные события снаружи не принимаются
@@ -194,7 +194,7 @@ today = datetime.now(app.TZ).date().isoformat()
 with app.closing(app.db()) as con:
     got = dict(con.execute('SELECT name, COUNT(*) FROM events WHERE day = ? GROUP BY name', (today,)))
 assert got['view'] == 1 and got['view_bot'] == 1 and got['f_phone'] == 1, got
-assert got['svc_tires'] == 1 and got['host_chipdale'] == 1, got
+assert got['svc_ac'] == 1 and got['host_chipdale'] == 1, got
 assert got['honeypot'] == 1 and got['limit'] == 2, got  # из проверок заявок выше
 # вчерашние события для утреннего письма
 yday = (datetime.now(app.TZ).date() - timedelta(days=1)).isoformat()
