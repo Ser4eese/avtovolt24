@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t"><title id="t">Ходовая и сход-развал</title><circle cx="128" cy="168" r="56" fill="none" stroke="#8E2A3B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="128" cy="168" r="20" fill="#F2C14E"/>
+<path d="M88 32h80M96 48l64 12-64 12 64 12-64 12" fill="none" stroke="#8E2A3B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M128 96v52" fill="none" stroke="#8E2A3B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>

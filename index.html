@@ -305,6 +305,13 @@
   }
   .symptom .icon { color: var(--accent); }
   .symptom:hover { border-color: var(--ink); }
+  .tiles { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 20px; }
+  .tile { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 12px; padding: 0 0 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; font: inherit; font-weight: 700; font-size: 17px; line-height: 1.25; color: var(--ink); text-align: left; cursor: pointer; }
+  .tile img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; padding: 10% 0; background: #EFE5DA; display: block; }
+  .tile span { padding: 0 14px; }
+  .tile:hover { border-color: var(--ink); }
+  .tile:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  @media (max-width: 860px) { .tiles { grid-template-columns: repeat(2, 1fr); gap: 10px; } .tile { font-size: 15px; gap: 10px; padding-bottom: 12px; border-radius: 12px; } .tile span { padding: 0 10px; } }
   @media (max-width: 600px) {
     .symptoms { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .symptom { width: 100%; height: 100%; padding: 10px 12px; gap: 8px; font-size: 15px; line-height: 1.2; }
@@ -622,7 +629,23 @@
   </div>
 </section>
 
-<section class="block" aria-labelledby="sym-title">
+<section class="block" aria-labelledby="srv-title">
+  <div class="wrap">
+    <h2 id="srv-title">Услуги</h2>
+    <ul class="tiles">
+      <li><button type="button" class="tile" data-text="Диагностика"><img src="icons/services/diagnostics.svg" alt="" width="96" height="96"><span>Диагностика</span></button></li>
+      <li><button type="button" class="tile" data-text="Автоэлектрика"><img src="icons/services/electrics.svg" alt="" width="96" height="96"><span>Автоэлектрика</span></button></li>
+      <li><button type="button" class="tile" data-text="Ремонт двигателя и КПП"><img src="icons/services/engine.svg" alt="" width="96" height="96"><span>Ремонт двигателя и КПП</span></button></li>
+      <li><button type="button" class="tile" data-text="Ходовая и сход-развал"><img src="icons/services/suspension.svg" alt="" width="96" height="96"><span>Ходовая и сход-развал</span></button></li>
+      <li><button type="button" class="tile" data-text="Шиномонтаж"><img src="icons/services/tires.svg" alt="" width="96" height="96"><span>Шиномонтаж</span></button></li>
+      <li><button type="button" class="tile" data-text="ТО и кондиционер"><img src="icons/services/service.svg" alt="" width="96" height="96"><span>ТО и кондиционер</span></button></li>
+      <li><button type="button" class="tile" data-text="Свет, сигнализации, ключи"><img src="icons/services/keys.svg" alt="" width="96" height="96"><span>Свет, сигнализации, ключи</span></button></li>
+      <li><button type="button" class="tile" data-text="Машина не на ходу, нужен выезд"><img src="icons/services/mobile.svg" alt="" width="96" height="96"><span>Выезд, если машина не на ходу</span></button></li>
+    </ul>
+  </div>
+</section>
+
+<section class="block" aria-labelledby="sym-title" hidden>  <!-- временно скрыто -->
   <div class="wrap">
     <h2 id="sym-title">С чем к нам приезжают</h2>
     <ul class="symptoms">
@@ -1001,7 +1024,7 @@
 
   // Симптом → в комментарий
   const comment = document.getElementById('comment');
-  document.querySelectorAll('.symptom, .svc-book').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.symptom, .svc-book, .tile').forEach(btn => btn.addEventListener('click', () => {
     [btn.dataset.service, btn.dataset.text].filter(Boolean).forEach(t => {
       if (!comment.value.includes(t)) comment.value = comment.value ? `${comment.value.trim()}, ${t.toLowerCase()}` : t;
     });
