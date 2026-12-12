@@ -355,12 +355,18 @@
     }
     .callbar.is-shown { transform: none; visibility: visible; transition: transform .25s ease; }
     .callbar .tab {
-      flex: 1 1 0; min-width: 0; min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      flex: 1 1 0; min-width: 0; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 8px;
       border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink);
-      font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap;
+      font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap;
     }
-    .callbar .tab .icon, .callbar .tab .brand-ico { width: 22px; height: 22px; margin: 0; }
+    .callbar .tab .icon, .callbar .tab .brand-ico { width: 20px; height: 20px; margin: 0; flex: none; }
     .callbar .tab-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .callbar .tab-icon { flex: 0 0 50px; }
+    .callbar .tab { padding: 0 8px; }
+    @media (max-width: 360px) {
+      .callbar .tab:not(.tab-icon) .icon { display: none; }
+      .callbar .tab-icon { flex-basis: 46px; }
+    }
   }
 </style>
 </head>
@@ -680,9 +686,9 @@
 
 <div class="callbar">
   <a href="tel:+79331947710" class="tab tab-primary"><svg class="icon"><use href="#i-phone"/></svg>Позвонить</a>
-  <a href="https://max.ru/u/f9LHodD0cOKDA5FxwcKwiQdON6rwBulzHUfPq-6qDVKP1CBAsLZLSGiXCaI" class="tab" target="_blank" rel="noopener"><img class="brand-ico" src="icons/max.png" alt="" width="22" height="22">MAX</a>
-  <a href="https://wa.me/79331947710" class="tab" target="_blank" rel="noopener"><img class="brand-ico" src="icons/whatsapp.svg" alt="" width="22" height="22">WhatsApp</a>
   <a href="#booking" class="tab"><svg class="icon"><use href="#i-cal"/></svg>Записаться</a>
+  <a href="https://max.ru/u/f9LHodD0cOKDA5FxwcKwiQdON6rwBulzHUfPq-6qDVKP1CBAsLZLSGiXCaI" class="tab tab-icon" target="_blank" rel="noopener" aria-label="Написать в MAX"><img class="brand-ico" src="icons/max.png" alt="" width="22" height="22"></a>
+  <a href="https://wa.me/79331947710" class="tab tab-icon" target="_blank" rel="noopener" aria-label="Написать в WhatsApp"><img class="brand-ico" src="icons/whatsapp.svg" alt="" width="22" height="22"></a>
 </div>
 
 <script>
