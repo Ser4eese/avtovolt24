@@ -293,6 +293,12 @@
   .addcal .btn .icon { width: 18px; height: 18px; flex: none; }
   @media (max-width: 480px) { .addcal { grid-template-columns: 1fr; } }
   .status-err { background: #FBE9E8; color: var(--err); }
+  .err-call { display: flex; width: 100%; margin-top: 12px; min-height: 48px; gap: 8px; background: var(--err); border-color: var(--err); color: #fff; font-size: 15px; }
+  .err-call:hover, .err-call:active { background: var(--err); color: #fff; filter: brightness(.95); }
+  .err-call .icon { width: 18px; height: 18px; flex: none; margin: 0; }
+  .nowrap { white-space: nowrap; }
+  @media (max-width: 360px) { .err-lbl { display: none; } }
+  @media (min-width: 561px) { .err-call { display: inline-flex; width: auto; padding: 0 18px; } }
   .status strong { display: block; color: var(--ink); }
 
   /* Подвал */
@@ -658,7 +664,9 @@
       </div>
       <div class="status status-err" id="error" role="alert">
         <svg class="icon"><use href="#i-x"/></svg>
-        <div><strong>Заявка не отправилась</strong><span id="error-text">Проверьте интернет и попробуйте ещё раз</span> или позвоните: <a href="tel:+79331947710">+7 (933) 194-77-10</a></div>
+        <div><strong>Заявка не отправилась</strong><span id="error-text">Проверьте интернет и попробуйте ещё раз.</span>
+          <a class="btn err-call" href="tel:+79331947710"><svg class="icon"><use href="#i-phone"/></svg><span class="err-lbl">Позвонить:</span><span class="nowrap">+7 (933) 194-77-10</span></a>
+        </div>
       </div>
     </form>
   </div>
@@ -973,8 +981,8 @@
     } catch (err) {
       track('send_error');
       document.getElementById('error-text').textContent = err.message === 'limit'
-        ? 'Сегодня с этого номера уже были заявки'
-        : 'Проверьте интернет и попробуйте ещё раз';
+        ? 'С этого номера сегодня уже были заявки. Если нужно ещё, позвоните.'
+        : 'Проверьте интернет и попробуйте ещё раз.';
       errorBox.classList.add('show');
       errorBox.scrollIntoView({ block: 'center' });
     } finally {
