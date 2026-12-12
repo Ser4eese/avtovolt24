@@ -324,7 +324,6 @@
     display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 8px;
     border: 1.5px solid var(--line); cursor: pointer; font-weight: 600; font-variant-numeric: tabular-nums; user-select: none;
   }
-  .slot input:disabled + span { color: #A3AAB5; background: var(--page); border-color: transparent; text-decoration: line-through; cursor: not-allowed; }
 
   .submit-row { display: grid; gap: 12px; }
   .submit-row .btn { width: 100%; }
@@ -863,13 +862,13 @@
   function renderSlots(dateIso) {
     slotsEl.innerHTML = '';
     timeField.hidden = false;
-    HOURS.forEach(h => {
+    // Показываем только свободное время: занятые и прошедшие часы не рисуем
+    const known = daysBusy[dateIso] || [];
+    HOURS.filter(h => slotOpen(dateIso, h) && !known.includes(h)).forEach(h => {
       const label = document.createElement('label');
       label.className = 'slot';
       label.innerHTML = `<input type="radio" name="Время" value="${h}"><span>${h}</span>`;
-      const input = label.querySelector('input');
-      input.disabled = !slotOpen(dateIso, h);
-      input.addEventListener('change', () => clearErr('f-time'));
+      label.querySelector('input').addEventListener('change', () => clearErr('f-time'));
       slotsEl.appendChild(label);
     });
     loadBusy(dateIso);
@@ -883,12 +882,11 @@
       const res = await fetch(`/api/slots?date=${dateIso}`);
       if (!res.ok || req !== busyReq) return;
       const { busy } = await res.json();
-      slotsEl.querySelectorAll('input').forEach(i => {
-        if (busy.includes(i.value)) { i.disabled = true; i.checked = false; }
-      });
+      slotsEl.querySelectorAll('input').forEach(i => { if (busy.includes(i.value)) i.closest('label').remove(); });
     } catch {}  // календарь недоступен: показываем все слоты
   }
 
+  let daysBusy = {};
   renderDays();
 
   // Дни, где у мастера всё занято (смена, выходной), убираем из сетки
@@ -897,6 +895,7 @@
       const res = await fetch('/api/days');
       if (!res.ok) return;
       const { busy } = await res.json();
+      daysBusy = busy;
       daysEl.querySelectorAll('input').forEach(i => {
         const b = busy[i.value] || [];
         if (!HOURS.every(h => b.includes(h) || !slotOpen(i.value, h))) return;
