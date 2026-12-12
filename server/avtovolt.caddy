@@ -4,7 +4,12 @@ www.__DOMAIN__ {
 	redir https://__DOMAIN__{uri} permanent
 }
 
-__DOMAIN__ {
+www.chip-dale.online {
+	redir https://chip-dale.online{uri} permanent
+}
+
+# Оба домена открывают один сайт, в адресной строке остаётся тот, с которого зашли
+__DOMAIN__, chip-dale.online {
 	encode zstd gzip
 
 	header {
