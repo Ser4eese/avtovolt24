@@ -126,7 +126,7 @@
   /* Первый экран */
   .hero { padding: 56px 0 48px; }
   .hero .wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
-  .hero h1 { font-size: clamp(40px, 6.4vw, 72px); line-height: .98; font-weight: 900; letter-spacing: -.035em; margin-bottom: 20px; }
+  .hero h1 { font-size: clamp(34px, 4.1vw, 52px); line-height: 1.02; font-weight: 900; letter-spacing: -.035em; margin-bottom: 20px; }
   .hero .lead { font-size: 19px; color: var(--muted); max-width: 30em; margin-bottom: 32px; }
   .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
   .hours { margin-top: 20px; font-size: 15px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
@@ -160,6 +160,7 @@
 
   /* Секции */
   section.block { padding: 48px 0; }
+  .extras h2 { font-size: clamp(24px, 2.6vw, 30px); }
   h2 { font-size: clamp(28px, 3.6vw, 38px); line-height: 1.1; font-weight: 800; letter-spacing: -.02em; margin-bottom: 12px; }
   .section-note { color: var(--muted); margin-bottom: 28px; max-width: 36em; }
 
@@ -363,7 +364,7 @@
 <section class="hero">
   <div class="wrap">
     <div>
-      <h1>Не заводится? Приезжайте — починю<span class="h1-sub">Автоэлектрик в Новокузнецке</span></h1>
+      <h1>Знаю, где искать причину.<br>Знаю, как её устранить<span class="h1-sub">Автоэлектрик в Новокузнецке</span></h1>
       <p class="lead">Диагностика и ремонт автоэлектрики в боксе. Называю цену до начала работ и чиню, когда вы согласны. Если машина не может доехать, приеду сам.</p>
       <div class="hero-actions">
         <a href="tel:+79331947710" class="btn btn-primary"><svg class="icon"><use href="#i-phone"/></svg>Позвонить</a>
@@ -413,7 +414,7 @@
 
 <section class="block" aria-labelledby="sym-title">
   <div class="wrap">
-    <h2 id="sym-title">С чем обращаются чаще всего</h2>
+    <h2 id="sym-title">С какими неисправностями работаю</h2>
     <p class="section-note">Нажмите на свою проблему, и она сразу попадёт в заявку.</p>
     <ul class="symptoms">
       <li><button type="button" class="symptom" data-text="Не заводится"><svg class="icon"><use href="#i-key"/></svg>Не заводится</button></li>
@@ -428,23 +429,23 @@
 <section class="block" aria-labelledby="price-title">
   <div class="wrap price-layout">
     <div class="extras">
-      <h2 id="price-title">Без сюрпризов</h2>
+      <h2 id="price-title">Прозрачные условия ремонта</h2>
       <ul>
         <li>Цену называю до начала ремонта</li>
-        <li>Чиню только после вашего согласия</li>
+        <li>Приступаю к ремонту после согласования стоимости</li>
         <li>Даю гарантию на работу</li>
         <li>Не на ходу — приеду сам</li>
       </ul>
     </div>
     <div class="extras">
-      <h2>Ещё делаю</h2>
+      <h2>Дополнительные услуги</h2>
       <ul>
-        <li>Сигнализации и автозапуск</li>
+        <li>Сигнализация и автозапуск</li>
         <li>Камеры заднего вида</li>
         <li>Парктроники</li>
-        <li>Прошивку блоков</li>
-        <li>Привязку ключей</li>
-        <li>Дополнительный свет</li>
+        <li>Прошивка блоков</li>
+        <li>Привязка ключей</li>
+        <li>Установка дополнительного света</li>
       </ul>
     </div>
   </div>
@@ -489,7 +490,7 @@
         <li><div><b>Заявка</b><span>Вы выбираете день и время</span></div></li>
         <li><div><b>Звонок</b><span>Перезваниваю и уточняю, что с машиной</span></div></li>
         <li><div><b>Диагностика</b><span>Приезжаете в бокс, нахожу причину, называю цену</span></div></li>
-        <li><div><b>Ремонт</b><span>Чиню после вашего согласия, даю гарантию</span></div></li>
+        <li><div><b>Ремонт</b><span>Выполняю ремонт и предоставляю гарантию</span></div></li>
       </ol>
       <a href="tel:+79331947710" class="btn btn-ghost"><svg class="icon"><use href="#i-phone"/></svg>+7 (933) 194-77-10</a>
     </div>
