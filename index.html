@@ -943,16 +943,17 @@
     const vgo = i => strip.scrollTo({ left: ((i + n) % n) * strip.clientWidth });
     const label = () => { count.textContent = `${vcur() + 1} из ${n}`; };
     strip.addEventListener('scroll', label, { passive: true });
-    let opener;
-    const open = () => {
-      opener = document.activeElement;
+    let opener, byKeyboard = false;
+    const open = (kb = false) => {
+      opener = document.activeElement; byKeyboard = kb;
       clearTimeout(timer);
       dlg.showModal();
       strip.scrollLeft = cur() * strip.clientWidth; label();
     };
     box.addEventListener('click', e => { if (e.target.tagName === 'IMG') open(); });
-    box.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-    dlg.addEventListener('close', () => { go(vcur()); start(); opener?.focus({ preventScroll: true }); });
+    box.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(true); } });
+    // Фокус возвращаем только тем, кто пришёл с клавиатуры; после клика по фото рамки быть не должно
+    dlg.addEventListener('close', () => { go(vcur()); start(); if (byKeyboard) opener?.focus({ preventScroll: true }); else document.activeElement?.blur(); });
     dlg.addEventListener('click', e => { if (e.target === dlg || e.target === strip) dlg.close(); });
     dlg.querySelector('.viewer-close').addEventListener('click', () => dlg.close());
     dlg.querySelector('.prev').addEventListener('click', () => vgo(vcur() - 1));
