@@ -96,7 +96,7 @@
     --line: #C9CED6;
     --accent: #0E7A5A;
     --accent-dark: #0B4A3A;
-    --hero: #0B4A3A;
+    --hero: #08392D;
     --wire-red: #D7262E;
     --wire-yellow: #FFC20E;
     --ok: #146C3A;
@@ -381,7 +381,15 @@
   }
 
   /* Первый экран на изумрудном */
-  .hero { background: var(--hero); color: #fff; }
+  /* Бархат: глубокий изумруд, мягкий свет сверху слева, лёгкое зерно */
+  .hero {
+    color: #fff;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E"),
+      radial-gradient(120% 90% at 15% 0%, #13684F 0%, transparent 60%),
+      radial-gradient(90% 80% at 100% 100%, #031F18 0%, transparent 65%),
+      var(--hero);
+  }
   .hero .lead, .hero .hours, .hero .rating { color: #BFE3D3; }
   .hero .rating b { color: #fff; }
   .hero .h1-sub { color: var(--wire-yellow); }
