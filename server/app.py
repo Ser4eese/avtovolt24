@@ -317,6 +317,7 @@ def db():
         id INTEGER PRIMARY KEY, created TEXT NOT NULL, date TEXT NOT NULL, time TEXT NOT NULL,
         name TEXT, phone TEXT, car TEXT, service TEXT, problem TEXT, ip TEXT, uid TEXT, in_calendar INTEGER NOT NULL)''')
     con.execute('CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT)')
+    con.execute('CREATE TABLE IF NOT EXISTS events(day TEXT NOT NULL, name TEXT NOT NULL, visit TEXT NOT NULL, UNIQUE(day, name, visit))')
     return con
 
 
@@ -326,6 +327,39 @@ def ip_hash(con, ip):
         con.execute("INSERT OR IGNORE INTO meta VALUES('salt', ?)", (secrets.token_hex(16),))
     salt = con.execute("SELECT v FROM meta WHERE k = 'salt'").fetchone()[0]
     return hashlib.sha256((salt + ip).encode()).hexdigest()[:32]
+
+
+# ---------- статистика ----------
+
+# Что присылает сайт: один раз за просмотр страницы, без IP, без cookies и без содержимого полей
+PAGE_EVENTS = {'view', 'view_bot', 'call', 'booking_seen', 'form_start', 'f_name', 'f_phone', 'f_day', 'f_time',
+               'f_consent', 'submit', 'submit_invalid', 'sent', 'taken', 'send_error'}
+BOT_UA = re.compile(r'bot|crawl|spider|slurp|headless|phantom|python|curl|wget|httpclient|java/|go-http|scrapy', re.I)
+MAX_EVENTS_PER_DAY = 50_000  # чтобы флуд не раздул базу
+EVENTS_KEEP_DAYS = 90
+
+
+def track(name, visit=None):
+    day = datetime.now(TZ).date().isoformat()
+    with closing(db()) as con, con:
+        if con.execute('SELECT COUNT(*) FROM events WHERE day = ?', (day,)).fetchone()[0] < MAX_EVENTS_PER_DAY:
+            con.execute('INSERT OR IGNORE INTO events VALUES(?, ?, ?)', (day, name, visit or uuid.uuid4().hex))
+
+
+def funnel(stats, day):
+    g = stats.get
+    return [f'Сайт вчера, {fmt_day(day)}:',
+            f'  Открыли страницу: {g("view", 0)}',
+            f'  Нажали на номер телефона: {g("call", 0)}',
+            f'  Долистали до записи: {g("booking_seen", 0)}',
+            f'  Начали заполнять форму: {g("form_start", 0)}',
+            f'    заполнили: имя {g("f_name", 0)} · телефон {g("f_phone", 0)} · день {g("f_day", 0)}'
+            f' · время {g("f_time", 0)} · согласие {g("f_consent", 0)}',
+            f'  Нажали «Отправить»: {g("submit", 0)} (не прошли проверку полей: {g("submit_invalid", 0)})',
+            f'  Заявка ушла: {g("sent", 0)} (время уже заняли: {g("taken", 0)}, ошибка отправки: {g("send_error", 0)})',
+            f'  Боты: заходов {g("view_bot", 0)}, попались в ловушку формы {g("honeypot", 0)},'
+            f' упёрлись в лимит заявок {g("limit", 0)}',
+            '  (боты без JavaScript, например поисковые роботы, сюда не попадают)']
 
 
 # ---------- заявка ----------
@@ -381,6 +415,7 @@ BOOK_LOCK = threading.Lock()  # ponytail: одна блокировка на в�
 
 def book(data, ip):
     if data.get('website'):  # поле-ловушка: человек его не видит, бот заполняет
+        track('honeypot')
         return 200, {'ok': True}
     b, err = validate(data)
     if err:
@@ -392,6 +427,7 @@ def book(data, ip):
         n = con.execute('SELECT COUNT(*) FROM bookings WHERE created > ? AND (ip = ? OR phone = ?)',
                         (since, iph, b['phone'])).fetchone()[0]
         if n >= PER_DAY_LIMIT:
+            track('limit')
             return 429, {'error': 'limit'}
         uid = uuid.uuid4().hex
         try:
@@ -463,11 +499,14 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(503, {'error': 'calendar'})
 
     def do_POST(self):
-        if urllib.parse.urlsplit(self.path).path != '/api/booking':
+        path = urllib.parse.urlsplit(self.path).path
+        if path not in ('/api/booking', '/api/event'):
             return self.reply(404, {'error': 'not_found'})
         if self.foreign():
             return self.reply(403, {'error': 'origin'})
-        if not (self.headers.get('Content-Type') or '').startswith('application/json'):
+        ctype = self.headers.get('Content-Type') or ''
+        # sendBeacon шлёт строку как text/plain; заявки принимаем только JSON
+        if not (ctype.startswith('application/json') or path == '/api/event' and ctype.startswith('text/plain')):
             return self.reply(415, {'error': 'content_type'})
         try:
             n = int(self.headers.get('Content-Length', ''))
@@ -481,6 +520,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(400, {'error': 'json'})
         if not isinstance(data, dict):
             return self.reply(400, {'error': 'json'})
+        if path == '/api/event':
+            name, visit = data.get('e'), data.get('v')
+            if name not in PAGE_EVENTS or not isinstance(visit, str) or not re.fullmatch(r'[0-9a-f]{16}', visit):
+                return self.reply(400, {'error': 'event'})
+            if name == 'view' and BOT_UA.search(self.headers.get('User-Agent') or ''):
+                name = 'view_bot'
+            track(name, visit)
+            return self.reply(204, {})
         xff = (self.headers.get('X-Forwarded-For') or '').split(',')[-1].strip()
         self.reply(*book(data, xff or self.client_address[0]))
 
@@ -513,6 +560,9 @@ def morning():
                           (utc_stamp(datetime.now(timezone.utc) - timedelta(days=1)),)).fetchone()[0]
         lost = con.execute('SELECT date, time, service, name, phone FROM bookings WHERE in_calendar = 0 AND date >= ? '
                            'ORDER BY date, time', (today.isoformat(),)).fetchall()
+        con.execute('DELETE FROM events WHERE day < ?', ((today - timedelta(days=EVENTS_KEEP_DAYS)).isoformat(),))
+        yday = today - timedelta(days=1)
+        stats = dict(con.execute('SELECT name, COUNT(*) FROM events WHERE day = ? GROUP BY name', (yday.isoformat(),)))
     if lost:
         problems.append(f'заявок не в календаре: {len(lost)}')
     status = 'всё работает' if not problems else 'есть проблемы: ' + '; '.join(problems)
@@ -528,12 +578,13 @@ def morning():
     if lost:
         lines += ['', 'Эти заявки не попали в календарь (если уже внесли вручную, не обращайте внимания):']
         lines += [f'  {fmt_day(date.fromisoformat(d))}, {t} — {s}, {n}, {p}' for d, t, s, n, p in lost]
-    lines += ['', f'Новых заявок с сайта за сутки: {new}', f'Сервер: {status}']
+    lines += ['', f'Новых заявок с сайта за сутки: {new}', '', *funnel(stats, yday), '', f'Сервер: {status}']
     count = 'нет данных' if events is None else len(events)
     send_mail(CFG['NOTIFY_TO'], f"{'⚠ ' * bool(problems)}Автовольт 24, {fmt_day(today)}: записей {count}", '\n'.join(lines))
     if CFG.get('HEALTH_TO'):  # короткая сводка без данных клиентов
         send_mail(CFG['HEALTH_TO'], f"{'⚠ ' if problems else ''}Автовольт 24: {status}",
-                  f'Сервер: {status}\nНовых заявок за сутки: {new}\nУдалено старых заявок: {deleted}')
+                  f'Сервер: {status}\nНовых заявок за сутки: {new}\nЗаходов на сайт вчера: {stats.get("view", 0)}'
+                  f'\nУдалено старых заявок: {deleted}')
 
 
 if __name__ == '__main__':

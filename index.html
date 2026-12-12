@@ -742,6 +742,27 @@
   const success = document.getElementById('success');
   const errorBox = document.getElementById('error');
 
+  // Обезличенная статистика для утреннего письма: без cookies, без IP, без содержимого полей.
+  // Каждое событие уходит один раз за просмотр страницы.
+  const visit = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
+  const tracked = new Set();
+  function track(e) {
+    if (tracked.has(e)) return;
+    tracked.add(e);
+    try { navigator.sendBeacon('/api/event', JSON.stringify({ e, v: visit })); } catch {}
+  }
+  track(navigator.webdriver ? 'view_bot' : 'view');
+  document.querySelectorAll('a[href^="tel:"]').forEach(a => a.addEventListener('click', () => track('call')));
+  new IntersectionObserver((entries, io) => {
+    if (entries.some(x => x.isIntersecting)) { track('booking_seen'); io.disconnect(); }
+  }).observe(form);
+  form.addEventListener('focusin', () => track('form_start'));
+  document.getElementById('name').addEventListener('input', e => e.target.value.trim() && track('f_name'));
+  document.getElementById('phone').addEventListener('input', e => phoneDigits(e.target.value).length === 10 && track('f_phone'));
+  daysEl.addEventListener('change', () => track('f_day'));
+  slotsEl.addEventListener('change', () => track('f_time'));
+  document.getElementById('consent').addEventListener('change', e => e.target.checked && track('f_consent'));
+
   function setErr(id, bad) {
     const f = document.getElementById(id);
     if (id === 'f-time' && !bad) document.getElementById('time-msg').textContent = 'Выберите время';
@@ -774,7 +795,8 @@
     e.preventDefault();
     success.classList.remove('show');
     errorBox.classList.remove('show');
-    if (!validate()) return;
+    track('submit');
+    if (!validate()) { track('submit_invalid'); return; }
 
     btn.classList.add('is-loading');
     btnLabel.textContent = 'Отправляю';
@@ -790,6 +812,7 @@
         }),
       });
       if (res.status === 409) {
+        track('taken');
         // Пока заполняли, это время заняли
         document.getElementById('time-msg').textContent = 'Это время уже заняли, выберите другое';
         setErr('f-time', true);
@@ -798,12 +821,14 @@
         return;
       }
       if (!res.ok) throw new Error(res.status === 429 ? 'limit' : res.status);
+      track('sent');
       form.reset();
       slotsEl.innerHTML = '';
       timeField.hidden = true;
       success.classList.add('show');
       success.scrollIntoView({ block: 'center' });
     } catch (err) {
+      track('send_error');
       document.getElementById('error-text').textContent = err.message === 'limit'
         ? 'Сегодня с этого номера уже были заявки'
         : 'Проверьте интернет и попробуйте ещё раз';

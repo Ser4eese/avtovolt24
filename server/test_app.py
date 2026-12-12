@@ -129,6 +129,36 @@ assert MAIL[-1][1].startswith('⚠') and 'НЕ добавлена' in MAIL[-1][2
 assert call('GET', f'/api/slots?date={day}')[0] == 503
 DOWN.clear()
 
+# --- статистика: событие считается один раз за просмотр, мусор отклоняется, боты помечаются ---
+def beacon(body, ctype='text/plain;charset=UTF-8', ua='Mozilla/5.0'):
+    req = urllib.request.Request(base + '/api/event', data=json.dumps(body).encode(), method='POST',
+                                 headers={'Origin': ORIGIN, 'Content-Type': ctype, 'User-Agent': ua})
+    try:
+        with urllib.request.urlopen(req) as r:
+            return r.status
+    except urllib.error.HTTPError as e:
+        return e.code
+
+
+v1, v2 = 'a' * 16, 'b' * 16
+assert beacon({'e': 'view', 'v': v1}) == 204
+assert beacon({'e': 'view', 'v': v1}) == 204          # повтор с той же страницы не считается
+assert beacon({'e': 'view', 'v': v2}, ua='Googlebot/2.1') == 204
+assert beacon({'e': 'f_phone', 'v': v1}, ctype='application/json') == 204
+assert beacon({'e': 'drop_table', 'v': v1}) == 400    # только известные события
+assert beacon({'e': 'view', 'v': 'не-hex'}) == 400
+assert beacon({'e': 'honeypot', 'v': v1}) == 400      # служебные события снаружи не принимаются
+today = datetime.now(app.TZ).date().isoformat()
+with app.closing(app.db()) as con:
+    got = dict(con.execute('SELECT name, COUNT(*) FROM events WHERE day = ? GROUP BY name', (today,)))
+assert got['view'] == 1 and got['view_bot'] == 1 and got['f_phone'] == 1, got
+assert got['honeypot'] == 1 and got['limit'] == 2, got  # из проверок заявок выше
+# вчерашние события для утреннего письма
+yday = (datetime.now(app.TZ).date() - timedelta(days=1)).isoformat()
+with app.closing(app.db()) as con, con:
+    con.executemany('INSERT INTO events VALUES(?, ?, ?)',
+                    [(yday, 'view', f'{i:016x}') for i in range(7)] + [(yday, 'call', '1' * 16), (yday, 'sent', '2' * 16)])
+
 # --- утреннее письмо: старые заявки удаляются, сводка для себя без данных клиентов ---
 with app.closing(app.db()) as con, con:
     con.execute("INSERT INTO bookings(created, date, time, in_calendar) VALUES('2000-01-01T00:00:00', '2000-01-02', '10:00', 1)")
@@ -136,6 +166,8 @@ app.morning()
 (to1, subj1, text1), (to2, subj2, text2) = MAIL[-2:]
 assert to1 == 'master@x' and 'не попали в календарь' in text1 and '9000000004' in text1 and subj1.startswith('⚠')
 assert to2 == 'me@x' and 'Удалено старых заявок: 1' in text2 and '+7' not in text2
+assert 'Открыли страницу: 7' in text1 and 'Нажали на номер телефона: 1' in text1 and 'Заявка ушла: 1' in text1
+assert 'Заходов на сайт вчера: 7' in text2
 
 srv.shutdown()
 print('ok')
