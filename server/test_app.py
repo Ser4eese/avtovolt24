@@ -28,9 +28,8 @@ ICS = '\r\n'.join([
 evs = app.parse_events(ICS)
 assert len(evs) == 3, evs
 assert evs[0][2] == 'Ремонт, срочноBLAH'
-assert app.busy_slots(date(2027, 1, 20), evs) == ['10:00', '11:00', '15:00']  # 08:00Z = 15:00 по Новокузнецку
-assert app.busy_slots(date(2027, 1, 21), evs) == app.HOURS
-assert app.busy_slots(date(2027, 1, 22), evs) == []
+assert any(s.astimezone(app.TZ).hour == 15 for s, _, _ in evs)  # 08:00Z = 15:00 по Новокузнецку
+assert any(e - s == timedelta(days=1) for s, e, _ in evs)  # «Выходной» на весь день
 
 # --- сборка события: экранирование, перенос строк, обратный разбор ---
 b = {'name': 'Иван; «Петров», \\x', 'phone': '+79123456789', 'car': 'Lada Vesta 2019 ' * 3,
@@ -87,7 +86,13 @@ def fake_events(start, end):
 
 app.calendar_events = fake_events
 CREATED = []
-app.calendar_create = lambda uid, b, d: CREATED.append((d, b['name']))
+def fake_create(uid, b, d):
+    if DOWN:
+        raise app.CalendarError('down')
+    CREATED.append((d, b['name']))
+
+
+app.calendar_create = fake_create
 HTML = []
 app.send_mail = lambda to, subj, text, html_body=None: (MAIL.append((to, subj, text)), HTML.append(html_body))
 tmp = tempfile.mkdtemp()
@@ -119,8 +124,7 @@ day = (datetime.now(app.TZ) + timedelta(days=2)).date().isoformat()
 form = {'name': 'Иван', 'phone': '+7 (912) 345-67-89', 'car': '', 'service': 'Диагностика',
         'date': day, 'problem': 'Не заводится', 'consent': True}
 
-code, body, h = call('GET', '/api/days')
-assert (code, h['Access-Control-Allow-Origin']) == (200, ORIGIN) and body['busy'].get(day, []) == []
+assert call('GET', '/api/days')[0] == 404  # календарь общий на двоих: занятость дней не показываем
 assert call('GET', f'/api/slots?date={day}')[0] == 404  # выбора времени больше нет
 code, _, h = call('OPTIONS', '/api/booking')
 assert code == 204 and 'POST' in h['Access-Control-Allow-Methods']
@@ -130,13 +134,13 @@ assert call('POST', '/api/booking', form)[:2] == (200, {'ok': True, 'confirmed':
 assert len(CREATED) == 1 and MAIL[-1][0] == 'master@x' and '+79123456789' in MAIL[-1][2]
 assert 'href="tel:+79123456789"' in HTML[-1] and 'Позвонить клиенту' in HTML[-1]
 assert 'время согласовать по телефону' in MAIL[-1][2]
-CAL.append((*app.day_bounds(date.fromisoformat(day)), 'Выходной'))  # мастер закрыл день, пока клиент заполнял
-assert call('POST', '/api/booking', {**form, 'phone': '9000000001'})[:2] == (409, {'error': 'taken'})
+CAL.append((*app.day_bounds(date.fromisoformat(day)), 'Занято'))  # занятый день в общем календаре не мешает записи
+assert call('POST', '/api/booking', {**form, 'phone': '9000000001'}, ip='5.5.5.5')[0] == 200
 CAL.pop()
 
 n_mail = len(MAIL)
 assert call('POST', '/api/booking', {**form, 'website': 'spam'})[:2] == (200, {'ok': True})
-assert len(CREATED) == 1 and len(MAIL) == n_mail  # ловушка: ничего не записано и не отправлено
+assert len(CREATED) == 2 and len(MAIL) == n_mail  # ловушка: ничего не записано и не отправлено
 
 code, body, _ = call('POST', '/api/booking', {**form, 'consent': False})
 assert (code, body['fields']) == (400, ['consent'])
@@ -153,8 +157,6 @@ code, body, _ = call('POST', '/api/booking', {**form, 'phone': '9000000004'}, ip
 assert (code, body) == (200, {'ok': True, 'confirmed': False})
 assert MAIL[-1][1].startswith('⚠') and 'НЕ добавлена' in MAIL[-1][2]
 assert 'заявки НЕТ в календаре' in HTML[-1]
-app._days_cache[1] = None
-assert call('GET', '/api/days')[0] == 503
 DOWN.clear()
 
 # --- личные данные: у заявок в календаре в базе нет имени и телефона, у потерянных — есть ---
@@ -166,15 +168,6 @@ for name, phone, car, problem, in_cal in rows:
         assert name is None and car is None and problem is None and not phone.startswith('+7'), rows
     else:
         assert name and phone.startswith('+7'), rows
-
-# --- сетка дней: «выходной» на весь день попадает в занятые все часы ---
-off = datetime.now(app.TZ).date() + timedelta(days=5)
-CAL.append((app.day_bounds(off)[0], app.day_bounds(off)[1], 'Выходной'))
-app._days_cache[1] = None
-st, days = call('GET', '/api/days')[:2]
-assert st == 200 and days['busy'][off.isoformat()] == app.HOURS, days
-assert call('GET', '/api/days', origin='https://evil.example')[0] == 403
-CAL.pop()
 
 # --- статистика: событие считается один раз за просмотр, мусор отклоняется, боты помечаются ---
 def beacon(body, ctype='text/plain;charset=UTF-8', ua='Mozilla/5.0'):

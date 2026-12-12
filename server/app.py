@@ -40,7 +40,6 @@ LEAD = timedelta(minutes=60)   # на сегодня: не раньше чем �
 MAX_DAYS = 13                  # запись на ближайшие 14 дней (сегодня + 13), как на сайте
 PER_DAY_LIMIT = 2              # заявок в сутки с одного IP или номера
 MAX_BODY = 16 * 1024
-CACHE_TTL = 60                 # секунд держим занятые слоты дня, чтобы не дёргать календарь
 SMTP_HOST, SMTP_PORT = 'smtp.yandex.ru', 465
 CALDAV_ROOT = 'https://caldav.yandex.ru/'
 MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря']
@@ -214,49 +213,6 @@ def parse_events(ics):
         elif cur is not None and stack and stack[-1] == 'VEVENT':  # VALARM и VTIMEZONE внутри не трогаем
             cur[key] = (params, value)
     return events
-
-
-def busy_slots(d, events):
-    return [t for t in HOURS if any(s < slot_start(d, t) + SLOT and e > slot_start(d, t) for s, e, _ in events)]
-
-
-_cache, _cache_lock = {}, threading.Lock()
-
-
-def get_busy(d, fresh=False):
-    with _cache_lock:
-        hit = _cache.get(d)
-        if hit and not fresh and time.monotonic() - hit[0] < CACHE_TTL:
-            return hit[1]
-    busy = busy_slots(d, calendar_events(*day_bounds(d)))
-    with _cache_lock:
-        _cache[d] = (time.monotonic(), busy)
-    return busy
-
-
-def busy_days():
-    """Занятые часы на все дни записи одним запросом к календарю (для сетки дней на сайте)."""
-    today = datetime.now(TZ).date()
-    days = [today + timedelta(days=i) for i in range(MAX_DAYS + 1)]
-    events = calendar_events(day_bounds(days[0])[0], day_bounds(days[-1])[1])
-    now = time.monotonic()
-    busy = {d: busy_slots(d, events) for d in days}
-    with _cache_lock:
-        _cache.update({d: (now, b) for d, b in busy.items()})
-    return {d.isoformat(): b for d, b in busy.items() if b}
-
-
-_days_cache = [0.0, None]
-
-
-def get_busy_days():
-    with _cache_lock:
-        if _days_cache[1] is not None and time.monotonic() - _days_cache[0] < CACHE_TTL:
-            return _days_cache[1]
-    res = busy_days()
-    with _cache_lock:
-        _days_cache[:] = [time.monotonic(), res]
-    return res
 
 
 def ical_escape(s):
@@ -440,7 +396,7 @@ def ip_hash(con, ip):
 
 # Что присылает сайт: один раз за просмотр страницы, без IP, без cookies и без содержимого полей
 PAGE_EVENTS = {'view', 'view_bot', 'call', 'booking_seen', 'form_start', 'f_name', 'f_phone', 'f_day',
-               'f_consent', 'submit', 'submit_invalid', 'sent', 'taken', 'send_error'}
+               'f_consent', 'submit', 'submit_invalid', 'sent', 'send_error'}
 BOT_UA = re.compile(r'bot|crawl|spider|slurp|headless|phantom|python|curl|wget|httpclient|java/|go-http|scrapy', re.I)
 MAX_EVENTS_PER_DAY = 50_000  # чтобы флуд не раздул базу
 EVENTS_KEEP_DAYS = 90
@@ -496,7 +452,7 @@ def funnel(stats, day):
             f'    заполнили: имя {g("f_name", 0)} · телефон {g("f_phone", 0)} · день {g("f_day", 0)}'
             f' · согласие {g("f_consent", 0)}',
             f'  Нажали «Отправить»: {g("submit", 0)} (не прошли проверку полей: {g("submit_invalid", 0)})',
-            f'  Заявка ушла: {g("sent", 0)} (день закрыли, пока заполняли: {g("taken", 0)}, ошибка отправки: {g("send_error", 0)})',
+            f'  Заявка ушла: {g("sent", 0)} (ошибка отправки: {g("send_error", 0)})',
             f'  Боты: {g("view_bot", 0)}, попались в ловушку формы {g("honeypot", 0)},'
             f' упёрлись в лимит заявок {g("limit", 0)}',
             '  (боты без JavaScript, например поисковые роботы, сюда не попадают)']
@@ -568,8 +524,6 @@ def book(data, ip):
             return 429, {'error': 'limit'}
         uid = uuid.uuid4().hex
         try:
-            if len(get_busy(d, fresh=True)) == len(HOURS):  # пока заполняли, мастер закрыл день
-                return 409, {'error': 'taken'}
             calendar_create(uid, b, d)
             in_cal = 1
         except CalendarError as e:
@@ -582,8 +536,6 @@ def book(data, ip):
             con.execute('INSERT INTO bookings(created, date, time, name, phone, car, service, problem, ip, uid, in_calendar) '
                         'VALUES(?,?,?,?,?,?,?,?,?,?,?)',
                         (utc_stamp(), d.isoformat(), '', pd[0], pd[1], pd[2], '', pd[3], iph, uid, in_cal))
-        with _cache_lock:
-            _cache.pop(d, None)
     notify_booking(b, d, in_cal)
     return 200, {'ok': True, 'confirmed': bool(in_cal)}
 
@@ -640,15 +592,7 @@ class Handler(BaseHTTPRequestHandler):
         u = urllib.parse.urlsplit(self.path)
         if u.path == '/api/health':
             return self.reply(200, {'ok': True})
-        if u.path != '/api/days':
-            return self.reply(404, {'error': 'not_found'})
-        if self.foreign():
-            return self.reply(403, {'error': 'origin'})
-        try:
-            self.reply(200, {'busy': get_busy_days()})
-        except CalendarError as e:
-            log(f'календарь: {e}')
-            self.reply(503, {'error': 'calendar'})
+        self.reply(404, {'error': 'not_found'})
 
     def post(self):
         path = urllib.parse.urlsplit(self.path).path
@@ -781,7 +725,7 @@ def morning(stats_day=None):
         ('Заполнили имя / телефон', f"{g('f_name', 0)} / {g('f_phone', 0)}"),
         ('Выбрали день', g('f_day', 0)), ('Отметили согласие', g('f_consent', 0)),
         ('Нажали «Отправить»', g('submit', 0)), ('Не прошли проверку полей', g('submit_invalid', 0)),
-        ('Заявка ушла', g('sent', 0)), ('День закрыли, пока заполняли', g('taken', 0)), ('Ошибка отправки', g('send_error', 0))])
+        ('Заявка ушла', g('sent', 0)), ('Ошибка отправки', g('send_error', 0))])
     extra += mail_section('Боты', [('Ботов', g('view_bot', 0)), ('Попались в ловушку формы', g('honeypot', 0)),
                                    ('Упёрлись в лимит заявок', g('limit', 0))], 'Боты без JavaScript сюда не попадают')
     send_mail(CFG['NOTIFY_TO'], f"{'⚠ ' * bool(problems)}Автовольт 24, {fmt_day(today)}: записей {count}", '\n'.join(lines),
