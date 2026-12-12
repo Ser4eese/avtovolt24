@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Автоэлектрик в Новокузнецке — Автовольт 24</title>
 <meta name="description" content="Автоэлектрик в Новокузнецке: не заводится, садится аккумулятор, горит ошибка. Найду причину и починю, цену называю до ремонта. Ежедневно 9:00–20:00.">
 <link rel="canonical" href="https://xn--24-6kcia8ctb7ae3i.xn--p1ai/">
@@ -382,7 +382,7 @@
   }
   @media (max-width: 560px) {
     body { font-size: 16px; }
-    footer { padding-bottom: calc(48px + 76px); }
+    footer { padding-bottom: calc(48px + 76px + env(safe-area-inset-bottom)); }
     .wrap { padding: 0 16px; }
     .hero-actions .btn { flex: 1 1 100%; }
     .sheet { padding: 0; border: 0; border-radius: 0; background: none; }
@@ -396,10 +396,12 @@
     .days { gap: 4px; }
     .callbar {
       display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; gap: 6px;
-      padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--page); border-top: 1px solid var(--line);
-      transform: translateY(110%); visibility: hidden; transition: transform .25s ease, visibility 0s .25s;
+      padding: 8px max(12px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      background: var(--page); border-top: 1px solid var(--line);
+      transform: translateY(100%); opacity: 0; visibility: hidden;
+      transition: transform .35s cubic-bezier(.2, .8, .2, 1), opacity .25s ease, visibility 0s .35s;
     }
-    .callbar.is-shown { transform: none; visibility: visible; transition: transform .25s ease; }
+    .callbar.is-shown { transform: none; opacity: 1; visibility: visible; transition: transform .35s cubic-bezier(.2, .8, .2, 1), opacity .25s ease; }
     .callbar .tab {
       flex: 1 1 0; min-width: 0; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 8px;
       border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink);
@@ -855,11 +857,15 @@
 
   document.getElementById('year').textContent = new Date().getFullYear();
 
-  // Нижняя панель: только когда не видно ни кнопок первого экрана, ни формы
+  // Нижняя панель: появляется, когда кнопки первого экрана ушли в верхние 30% экрана, и прячется у формы
   const callbar = document.querySelector('.callbar');
-  const callbarHiders = [document.querySelector('.hero-actions'), document.getElementById('bookingForm')];
-  const onScreen = el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
-  const updateCallbar = () => callbar.classList.toggle('is-shown', !callbarHiders.some(onScreen));
+  const heroActions = document.querySelector('.hero-actions');
+  const bookingForm = document.getElementById('bookingForm');
+  const updateCallbar = () => {
+    const h = (visualViewport || window).height || innerHeight;
+    const hero = heroActions.getBoundingClientRect(), f = bookingForm.getBoundingClientRect();
+    callbar.classList.toggle('is-shown', hero.bottom < h * 0.3 && !(f.bottom > 0 && f.top < h));
+  };
   addEventListener('scroll', updateCallbar, { passive: true });
   addEventListener('resize', updateCallbar);
   updateCallbar();
