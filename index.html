@@ -193,6 +193,14 @@
   .slide-nav:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   .slide-nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
   .slide-nav.prev { left: 12px; } .slide-nav.next { right: 12px; }
+  .ticks { position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; gap: 6px; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+  .ticks span { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.4); transition: background .2s; }
+  .ticks span.on { background: #fff; }
+  @media (hover: hover) and (pointer: fine) {
+    .slide-nav { opacity: 0; transition: opacity .15s, background .15s; }
+    .hero-photos:hover .slide-nav, .hero-photos:focus-within .slide-nav { opacity: 1; }
+  }
+  @media (hover: none) { .slide-nav { display: none; } }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .spinner { animation-duration: 1.6s; }
@@ -474,6 +482,7 @@
         <img src="photos/work-3.jpg" alt="Рабочее место автоэлектрика с инструментом" width="1000" height="674" loading="lazy">
         <img src="photos/work-4.jpg" alt="Фары после ремонта, вечер" width="1000" height="1257" loading="lazy">
       </div>
+      <div class="ticks" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span></div>
       <button type="button" class="slide-nav prev" aria-label="Предыдущее фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button type="button" class="slide-nav next" aria-label="Следующее фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
@@ -971,6 +980,8 @@
     document.querySelector('.slide-nav.prev').addEventListener('click', () => { go(cur() - 1); pause(); });
     document.querySelector('.slide-nav.next').addEventListener('click', () => { go(cur() + 1); pause(); });
     ['pointerdown', 'wheel', 'keydown'].forEach(e => box.addEventListener(e, pause, { passive: true }));
+    const ticks = [...document.querySelectorAll('.ticks span')];
+    box.addEventListener('scroll', () => ticks.forEach((t, i) => t.classList.toggle('on', i === cur())), { passive: true });
     start();
   })();
 
