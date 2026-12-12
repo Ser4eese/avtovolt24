@@ -37,6 +37,12 @@ __DOMAIN__, chip-dale.online {
 			path /icons/favicon.svg /icons/favicon.ico /icons/apple-touch-icon.png
 		}
 		rewrite @cdicon /icons/cd/{http.request.uri.path.file}
+		# и страницу с метой «Чип и Дейл» (собирает chipdale.py при выкладке)
+		@cdpage {
+			host chip-dale.online
+			path / /index.html
+		}
+		rewrite @cdpage /chipdale.html
 		@static path /photos/* /fonts/* /icons/* /brand/*
 		header @static Cache-Control "public, max-age=604800"
 		@page path / *.html *.txt *.xml

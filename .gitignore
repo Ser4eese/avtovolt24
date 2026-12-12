@@ -1,3 +1,6 @@
 .env
 .env.*
 __pycache__/
+
+# собирается chipdale.py при выкладке
+chipdale.html

@@ -15,8 +15,10 @@ python3 server/test_app.py >/dev/null 2>&1 || { echo "Тесты бэкенда 
 export COPYFILE_DISABLE=1
 TAR=(tar --no-xattrs --no-mac-metadata --exclude __pycache__ --exclude '.env*' -czf -)
 
+python3 chipdale.py >/dev/null  # страница с метой для chip-dale.online
+
 # Сайт: только публичные файлы, без server/, черновиков и README. Новая версия встаёт на место старой целиком.
-"${TAR[@]}" index.html privacy.html consent.html robots.txt sitemap.xml llms.txt og.png icons fonts photos brand/logo |
+"${TAR[@]}" index.html chipdale.html privacy.html consent.html robots.txt sitemap.xml llms.txt og.jpg og-cd.jpg icons fonts photos brand/logo |
   ssh "$HOST" 'set -e; mkdir -p /var/www; cd /var/www; rm -rf avtovolt.new avtovolt.old; mkdir avtovolt.new
     tar -xzf - --no-same-owner -C avtovolt.new; chmod -R u=rwX,go=rX avtovolt.new
     if [ -d avtovolt ]; then mv avtovolt avtovolt.old; fi; mv avtovolt.new avtovolt; rm -rf avtovolt.old'
