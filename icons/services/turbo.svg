@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t"><title id="t">Ремонт навесного оборудования</title>
+<path d="M128 24a104 104 0 1 1-104 104h48a56 56 0 1 0 56-56z" fill="#5E1726"/>
+<rect x="24" y="128" width="48" height="96" rx="10" fill="#8E2A3B"/>
+<circle cx="128" cy="128" r="56" fill="#8E2A3B"/>
+<g fill="#F2C14E"><path d="M128 128l0-44a18 18 0 0 1 22 22z"/><path d="M128 128l0-44a18 18 0 0 1 22 22z" transform="rotate(72 128 128)"/><path d="M128 128l0-44a18 18 0 0 1 22 22z" transform="rotate(144 128 128)"/><path d="M128 128l0-44a18 18 0 0 1 22 22z" transform="rotate(216 128 128)"/><path d="M128 128l0-44a18 18 0 0 1 22 22z" transform="rotate(288 128 128)"/></g>
+<circle cx="128" cy="128" r="12" fill="#5E1726"/></svg>

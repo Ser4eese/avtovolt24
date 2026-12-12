@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t"><title id="t">Сход-развал</title>
+<rect x="28" y="56" width="44" height="144" rx="16" fill="#5E1726" transform="rotate(-6 50 128)"/>
+<rect x="184" y="56" width="44" height="144" rx="16" fill="#5E1726" transform="rotate(6 206 128)"/>
+<rect x="72" y="120" width="112" height="16" rx="6" fill="#8E2A3B"/>
+<g stroke="#F2C14E" stroke-width="8" stroke-linecap="round" stroke-dasharray="4 14"><path d="M50 30v196M206 30v196"/></g>
+<circle cx="128" cy="128" r="22" fill="#F2C14E"/><circle cx="128" cy="128" r="8" fill="#8E2A3B"/></svg>

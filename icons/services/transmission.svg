@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t"><title id="t">Трансмиссия</title>
+<g fill="none" stroke="#5E1726" stroke-width="14" stroke-linecap="round"><path d="M56 132h144M56 132V60M128 132V60M200 132V60M56 132v72M128 132v72"/></g>
+<g fill="#8E2A3B"><circle cx="56" cy="60" r="16"/><circle cx="128" cy="60" r="16"/><circle cx="56" cy="204" r="16"/><circle cx="128" cy="204" r="16"/><circle cx="200" cy="60" r="16"/></g>
+<path d="M200 132v72" stroke="#D9A62E" stroke-width="14" stroke-linecap="round"/>
+<circle cx="200" cy="204" r="30" fill="#F2C14E"/><circle cx="200" cy="204" r="10" fill="#8E2A3B"/></svg>

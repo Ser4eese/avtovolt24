@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t"><title id="t">Выхлопная система</title>
+<path d="M20 120h44" stroke="#5E1726" stroke-width="22" stroke-linecap="round"/>
+<rect x="56" y="88" width="128" height="64" rx="32" fill="#8E2A3B"/>
+<rect x="88" y="88" width="10" height="64" fill="#5E1726"/><rect x="142" y="88" width="10" height="64" fill="#5E1726"/>
+<path d="M180 120h28v52" fill="none" stroke="#5E1726" stroke-width="22" stroke-linejoin="round"/>
+<g fill="#F2C14E"><circle cx="206" cy="210" r="16"/><circle cx="182" cy="226" r="11"/><circle cx="230" cy="232" r="10"/></g></svg>

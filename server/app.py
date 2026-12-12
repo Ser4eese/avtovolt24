@@ -395,9 +395,12 @@ def ip_hash(con, ip):
 # ---------- статистика ----------
 
 # Что присылает сайт: один раз за просмотр страницы, без IP, без cookies и без содержимого полей
-SERVICES = {'svc_engine': 'Двигатели и трансмиссия', 'svc_suspension': 'Ходовая', 'svc_tires': 'Шиномонтаж',
-            'svc_service': 'ТО', 'svc_diag': 'Диагностика', 'svc_electrics': 'Проводка и генератор',
-            'svc_keys': 'Свет и ключи', 'svc_mobile': 'Выезд'}
+SERVICES = {'svc_engine': 'ДВС', 'svc_transmission': 'Трансмиссия', 'svc_suspension': 'Ходовая',
+            'svc_alignment': 'Сход-развал', 'svc_parts': 'Запчасти', 'svc_ac': 'Кондиционер', 'svc_units': 'Навесное',
+            'svc_cooling': 'Охлаждение', 'svc_brakes': 'Тормоза', 'svc_exhaust': 'Выхлоп',
+            'svc_diag': 'Диагностика', 'svc_electrics': 'Проводка и генератор',
+            'svc_keys': 'Свет и ключи', 'svc_mobile': 'Выезд',
+            'svc_tires': 'Шиномонтаж', 'svc_service': 'ТО'}  # последние две убраны с сайта, оставлены для прошлой статистики
 PAGE_EVENTS = {'view', 'view_bot', 'call', 'booking_seen', 'form_start', 'f_name', 'f_phone', 'f_day',
                'f_consent', 'submit', 'submit_invalid', 'sent', 'send_error',
                'cta_hero', 'cta_bar', 'cta_ask', 'msg_max', 'msg_wa', 'gis',

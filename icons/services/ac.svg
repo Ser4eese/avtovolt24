@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t"><title id="t">Кондиционер</title>
+<circle cx="128" cy="128" r="104" fill="#8E2A3B"/>
+<g stroke="#F2C14E" stroke-width="14" stroke-linecap="round" fill="none">
+<path d="M128 52v152M62 90l132 76M62 166l132-76"/>
+<path d="M108 64l20 18 20-18M108 192l20-18 20 18" transform="rotate(0 128 128)"/>
+<path d="M108 64l20 18 20-18M108 192l20-18 20 18" transform="rotate(60 128 128)"/>
+<path d="M108 64l20 18 20-18M108 192l20-18 20 18" transform="rotate(120 128 128)"/></g>
+<circle cx="128" cy="128" r="14" fill="#5E1726"/></svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t"><title id="t">Тормозная система</title>
+<circle cx="120" cy="136" r="96" fill="#5E1726"/>
+<circle cx="120" cy="136" r="82" fill="#8E2A3B"/>
+<g fill="#5E1726"><circle cx="120" cy="80" r="7"/><circle cx="176" cy="136" r="7"/><circle cx="120" cy="192" r="7"/><circle cx="64" cy="136" r="7"/><circle cx="160" cy="96" r="7"/><circle cx="160" cy="176" r="7"/><circle cx="80" cy="176" r="7"/><circle cx="80" cy="96" r="7"/></g>
+<circle cx="120" cy="136" r="34" fill="#5E1726"/><circle cx="120" cy="136" r="14" fill="#F2C14E"/>
+<path d="M176 40a104 104 0 0 1 56 72l-36 10a66 66 0 0 0-38-50z" fill="#F2C14E"/></svg>
