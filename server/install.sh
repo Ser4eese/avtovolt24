@@ -98,10 +98,10 @@ EOF
 
 cat > /etc/systemd/system/avtovolt-morning.timer <<'EOF'
 [Unit]
-Description=Avtovolt 24 morning email at 08:00 Novokuznetsk
+Description=Avtovolt 24 morning email at 10:00 Novokuznetsk
 
 [Timer]
-OnCalendar=*-*-* 08:00:00 Asia/Novokuznetsk
+OnCalendar=*-*-* 10:00:00 Asia/Novokuznetsk
 Persistent=true
 
 [Install]

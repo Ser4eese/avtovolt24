@@ -649,8 +649,10 @@ class Handler(BaseHTTPRequestHandler):
 
 # ---------- утреннее письмо ----------
 
-def morning():
+def morning(stats_day=None):
+    """Сводка: записи на сегодня + статистика сайта за stats_day (по умолчанию вчера, целые сутки)."""
     today = datetime.now(TZ).date()
+    stats_day = stats_day or today - timedelta(days=1)
     problems = []
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{CFG['PORT']}/api/health", timeout=5):
@@ -678,15 +680,15 @@ def morning():
         problems.append(f'не удалось удалить старых событий из календаря: {len(old) - len(gone)}')
     with closing(db()) as con, con:
         deleted = con.executemany('DELETE FROM bookings WHERE id = ?', gone).rowcount
-        new = con.execute('SELECT COUNT(*) FROM bookings WHERE created > ?',
-                          (utc_stamp(datetime.now(timezone.utc) - timedelta(days=1)),)).fetchone()[0]
+        new = con.execute('SELECT COUNT(*) FROM bookings WHERE created >= ? AND created < ?',
+                          tuple(map(utc_stamp, day_bounds(stats_day)))).fetchone()[0]
         lost = con.execute('SELECT date, time, service, name, phone FROM bookings WHERE in_calendar = 0 AND date >= ? '
                            'ORDER BY date, time', (today.isoformat(),)).fetchall()
         # личные данные: стираем у заявок, что уже в календаре (старые записи) или чья дата прошла
         con.execute('UPDATE bookings SET name = NULL, car = NULL, problem = NULL, phone = NULL '
                     'WHERE name IS NOT NULL AND (in_calendar = 1 OR date < ?)', (today.isoformat(),))
         con.execute('DELETE FROM events WHERE day < ?', ((today - timedelta(days=EVENTS_KEEP_DAYS)).isoformat(),))
-        yday = today - timedelta(days=1)
+        yday = stats_day
         stats = dict(con.execute('SELECT name, COUNT(*) FROM events WHERE day = ? GROUP BY name', (yday.isoformat(),)))
     if lost:
         problems.append(f'заявок не в календаре: {len(lost)}')
@@ -703,7 +705,7 @@ def morning():
     if lost:
         lines += ['', 'Эти заявки не попали в календарь (если уже внесли вручную, не обращайте внимания):']
         lines += [f'  {fmt_day(date.fromisoformat(d))}, {t} — {s}, {n}, {p}' for d, t, s, n, p in lost]
-    lines += ['', f'Новых заявок с сайта за сутки: {new}', '', *funnel(stats, yday), '', f'Сервер: {status}']
+    lines += ['', f'Новых заявок с сайта {fmt_day(yday)}: {new}', '', *funnel(stats, yday), '', f'Сервер: {status}']
     count = 'нет данных' if events is None else len(events)
     title = f'Сегодня, {fmt_day(today)}: записей {count}'
     g = stats.get
@@ -716,8 +718,8 @@ def morning():
     if lost:
         extra += mail_section('Не попали в календарь', [(f'{fmt_day(date.fromisoformat(d))}, {t}', f'{s_}, {n}, {p_}')
                                                         for d, t, s_, n, p_ in lost], 'Если уже внесли вручную, не обращайте внимания')
-    extra += f'<div style="margin-top:20px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B7684">Сайт вчера, {fmt_day(yday)}</div>'
-    extra += mail_tiles([(g('view', 0), 'заходов'), (g('call', 0), 'нажали на номер'), (new, 'заявок за сутки')])
+    extra += f'<div style="margin-top:20px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B7684">Сайт за {fmt_day(yday)}</div>'
+    extra += mail_tiles([(g('view', 0), 'заходов'), (g('call', 0), 'нажали на номер'), (new, 'заявок')])
     extra += mail_section('Как шли к записи', [
         ('Долистали до записи', g('booking_seen', 0)), ('Начали заполнять форму', g('form_start', 0)),
         ('Заполнили имя / телефон', f"{g('f_name', 0)} / {g('f_phone', 0)}"),
@@ -730,10 +732,10 @@ def morning():
               mail_html(title, f'Сервер: {status}', warn='; '.join(problems), extra=extra))
     if CFG.get('HEALTH_TO'):  # короткая сводка без данных клиентов
         send_mail(CFG['HEALTH_TO'], f"{'⚠ ' if problems else ''}Автовольт 24: {status}",
-                  f'Сервер: {status}\nНовых заявок за сутки: {new}\nЗаходов на сайт вчера: {g("view", 0)}'
+                  f'Сервер: {status}\nЗаявок {fmt_day(yday)}: {new}\nЗаходов на сайт {fmt_day(yday)}: {g("view", 0)}'
                   f'\nУдалено старых заявок: {deleted}',
                   mail_html('Сервер записи', status, warn='; '.join(problems),
-                            extra=mail_tiles([(new, 'заявок за сутки'), (g('view', 0), 'заходов вчера'), (deleted, 'удалено старых')])))
+                            extra=mail_tiles([(new, f'заявок {fmt_day(yday)}'), (g('view', 0), f'заходов {fmt_day(yday)}'), (deleted, 'удалено старых')])))
 
 
 if __name__ == '__main__':
@@ -744,9 +746,9 @@ if __name__ == '__main__':
         srv = ThreadingHTTPServer(('127.0.0.1', CFG['PORT']), Handler)
         log(f"слушаю 127.0.0.1:{CFG['PORT']}")
         srv.serve_forever()
-    elif cmd == 'morning':
+    elif cmd == 'morning':  # morning today — статистика за сегодня (для проверки)
         load_config()
-        morning()
+        morning(datetime.now(TZ).date() if sys.argv[2:] == ['today'] else None)
     elif cmd == 'calendars':
         load_config(['CALDAV_USER', 'CALDAV_PASSWORD'])
         list_calendars()

@@ -196,7 +196,7 @@ assert 'записей' in HTML[-2] and '<script' not in HTML[-2]  # из кал
 assert to1 == 'master@x' and 'не попали в календарь' in text1 and '9000000004' in text1 and subj1.startswith('⚠')
 assert to2 == 'me@x' and 'Удалено старых заявок: 2' in text2 and '+7' not in text2
 assert 'Открыли страницу: 7' in text1 and 'Нажали на номер телефона: 1' in text1 and 'Заявка ушла: 1' in text1
-assert 'Заходов на сайт вчера: 7' in text2
+assert 'Заходов на сайт ' in text2 and ': 7' in text2
 
 def refuse(uid):
     raise app.CalendarError('DELETE -> HTTP 500')
