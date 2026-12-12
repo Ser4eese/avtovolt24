@@ -992,8 +992,8 @@
     const go = i => box.scrollTo({ left: ((i + n) % n) * box.clientWidth });
     const auto = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     let timer;
-    const start = (delay = 5000) => { clearTimeout(timer); if (auto) timer = setTimeout(() => { if (!document.hidden) go(cur() + 1); start(); }, delay); };
-    const pause = () => start(8000);
+    const start = (delay = 3500) => { clearTimeout(timer); if (auto) timer = setTimeout(() => { if (!document.hidden) go(cur() + 1); start(); }, delay); };
+    const pause = () => start(6000);
     document.querySelector('.slide-nav.prev').addEventListener('click', () => { go(cur() - 1); pause(); });
     document.querySelector('.slide-nav.next').addEventListener('click', () => { go(cur() + 1); pause(); });
     ['pointerdown', 'wheel', 'keydown'].forEach(e => box.addEventListener(e, pause, { passive: true }));
