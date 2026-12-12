@@ -240,8 +240,13 @@
   .svc p { color: var(--muted); font-size: 16px; line-height: 1.5; }
   .svc .gain { display: flex; gap: 8px; color: var(--ink); font-weight: 600; font-size: 15px; line-height: 1.4; margin-top: auto; padding-top: 4px; }
   .svc .gain .icon { color: var(--ok); flex: none; margin-top: 1px; }
-  .svc-book { align-self: flex-start; background: none; border: 0; padding: 4px 0; font: inherit; font-weight: 700; font-size: 16px; color: var(--accent); cursor: pointer; }
-  .svc-book:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .svc { position: relative; transition: border-color .15s; }
+  .svc:hover { border-color: var(--accent); }
+  .svc-book { align-self: flex-start; background: none; border: 0; padding: 0; font: inherit; font-weight: 700; font-size: 16px; color: var(--accent); cursor: pointer;
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .svc-book::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .svc-book:focus-visible { outline: none; }
+  .svc:has(.svc-book:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
   @media (max-width: 900px) { .services { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 600px) { .services { grid-template-columns: 1fr; } .svc.wide { grid-column: auto; } .svc { padding: 20px; } }
 
@@ -492,10 +497,9 @@
       <div class="slides" tabindex="0">
         <img src="photos/work-1.jpg" alt="Mercedes на подъёмнике в сервисе" width="1000" height="1257" fetchpriority="high">
         <img src="photos/work-2.jpg" alt="Volkswagen Touareg после ремонта фар" width="1000" height="1246" loading="lazy">
-        <img src="photos/work-3.jpg" alt="Рабочее место автоэлектрика с инструментом" width="1000" height="674" loading="lazy">
         <img src="photos/work-4.jpg" alt="Фары после ремонта, вечер" width="1000" height="1257" loading="lazy">
       </div>
-      <div class="ticks" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span></div>
+      <div class="ticks" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
       <button type="button" class="slide-nav prev" aria-label="Предыдущее фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button type="button" class="slide-nav next" aria-label="Следующее фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
@@ -525,35 +529,35 @@
       <h3>Найду причину, а не просто «сотру ошибку»</h3>
       <p>Подключу сканер, проверю проводку, датчики и блоки управления. Вы получите точный диагноз и смету на ремонт. Менять предложу только то, что действительно сломано.</p>
       <p class="gain"><svg class="icon"><use href="#i-check"/></svg>Не платите за ненужные запчасти и точно знаете причину поломки</p>
-      <button type="button" class="svc-book" data-service="Диагностика">Записаться →</button>
+      <button type="button" class="svc-book" data-service="Диагностика">Записаться на диагностику</button>
     </article>
     <article class="svc">
       <span class="kicker">Стартеры и генераторы</span>
       <h3>Верну к жизни стартер или генератор</h3>
       <p>Проведу дефектовку, заменю изношенные детали (щётки, бендикс, реле-регулятор) или восстановлю узел.</p>
       <p class="gain"><svg class="icon"><use href="#i-check"/></svg>Обычно выходит дешевле, чем покупать новый агрегат</p>
-      <button type="button" class="svc-book" data-service="Генератор, стартер">Записаться →</button>
+      <button type="button" class="svc-book" data-service="Генератор, стартер">Записаться на ремонт узла</button>
     </article>
     <article class="svc">
       <span class="kicker">Если машина не на ходу</span>
       <h3>Приеду туда, где встала машина</h3>
       <p>Не заводится, глохнет, отказала электрика? Приеду в пределах Новокузнецка, проведу диагностику и, если возможно, устраню неисправность на месте.</p>
       <p class="gain"><svg class="icon"><use href="#i-check"/></svg>Не нужно тратиться на эвакуатор</p>
-      <button type="button" class="svc-book" data-service="Ремонт электрики" data-text="Машина не на ходу, нужен выезд">Записаться →</button>
+      <button type="button" class="svc-book" data-service="Ремонт электрики" data-text="Машина не на ходу, нужен выезд">Записаться на выезд</button>
     </article>
     <article class="svc">
       <span class="kicker">Дополнительное оборудование</span>
       <h3>Установлю так, чтобы работало годами</h3>
       <p>Сигнализации с автозапуском, камеры заднего вида, парктроники, дополнительный свет. Подключаю по заводским схемам, с защитой проводки и аккуратной укладкой, без скруток и изоленты.</p>
       <p class="gain"><svg class="icon"><use href="#i-check"/></svg>Оборудование работает надёжно и долго</p>
-      <button type="button" class="svc-book" data-service="Сигнализация">Записаться →</button>
+      <button type="button" class="svc-book" data-service="Сигнализация">Записаться на установку</button>
     </article>
     <article class="svc">
       <span class="kicker">Прошивка и ключи</span>
       <h3>Оживлю блок управления и привяжу новый ключ</h3>
       <p>Прошью блоки управления, адаптирую новые ключи и чипы иммобилайзера. Работаю с большинством популярных марок, даю гарантию на результат.</p>
       <p class="gain"><svg class="icon"><use href="#i-check"/></svg>Без поездки к официальному дилеру и переплаты</p>
-      <button type="button" class="svc-book" data-service="Прошивка, ключи">Записаться →</button>
+      <button type="button" class="svc-book" data-service="Прошивка, ключи">Записаться на прошивку</button>
     </article>
     </div>
   </div>
