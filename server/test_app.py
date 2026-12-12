@@ -35,25 +35,27 @@ assert app.busy_slots(date(2027, 1, 22), evs) == []
 # --- сборка события: экранирование, перенос строк, обратный разбор ---
 b = {'name': 'Иван; «Петров», \\x', 'phone': '+79123456789', 'car': 'Lada Vesta 2019 ' * 3,
      'service': 'Генератор, стартер', 'problem': 'Не заводится\nутром, горит чек'}
-start = app.slot_start(date(2027, 1, 20), '14:00')
-ics = app.build_ics('u1', b, start)
+ics = app.build_ics('u1', b, date(2027, 1, 20))
 assert all(len(line.encode()) <= 75 for line in ics.split('\r\n'))
-(s, e, title), = app.parse_events(ics)
-assert (s, e) == (start, start + app.SLOT) and title == 'Генератор, стартер — Иван; «Петров», \\x'
+assert 'DTSTART;VALUE=DATE:20270120' in ics and 'DTEND;VALUE=DATE:20270121' in ics
+assert app.parse_events(ics) == []  # «свободен»: заявка не закрывает день для других
+(s, e, title), = app.parse_events(ics.replace('TRANSP:TRANSPARENT\r\n', ''))
+assert (s, e) == app.day_bounds(date(2027, 1, 20)) and title == 'Перезвонить: Генератор, стартер — Иван; «Петров», \\x'
 
 # --- проверка заявки ---
 now = datetime(2027, 1, 20, 12, 0, tzinfo=app.TZ)
-ok = {'name': 'Иван', 'phone': '8 (912) 345-67-89', 'service': 'Диагностика', 'date': '2027-01-20', 'time': '14:00',
+ok = {'name': 'Иван', 'phone': '8 (912) 345-67-89', 'service': 'Диагностика', 'date': '2027-01-20',
       'problem': 'Не заводится', 'consent': True}
 bk, err = app.validate(ok, now)
 assert err == [] and bk['phone'] == '+79123456789', err
-cases = {'phone': {'phone': '+7 912 345 67 8'}, 'time': {'time': '12:00'}, 'date': {'date': '2027-01-19'},
+cases = {'phone': {'phone': '+7 912 345 67 8'}, 'date': {'date': '2027-01-19'},
          'consent': {'consent': 'true'}, 'service': {'service': 'Хакинг'}, 'name': {'name': '  '},
          'problem': {'problem': ' \n '}}
 for field, patch in cases.items():
     assert app.validate({**ok, **patch}, now)[1] == [field], field
 assert app.validate({**ok, 'date': '2027-02-03'}, now)[1] == ['date']  # дальше двух недель
 assert app.validate({**ok, 'date': '2027-02-02'}, now)[1] == []
+assert app.validate(ok, now.replace(hour=19, minute=30))[1] == ['date']  # сегодня рабочий день уже кончился
 
 # --- находки ревью безопасности ---
 assert app.validate({**ok, 'phone': '+7 (012) 345-67-89'}, now)[1] == ['phone']  # код не с 0
@@ -83,7 +85,8 @@ def fake_events(start, end):
 
 
 app.calendar_events = fake_events
-app.calendar_create = lambda uid, b, s: CAL.append((s, s + app.SLOT, b['service']))
+CREATED = []
+app.calendar_create = lambda uid, b, d: CREATED.append((d, b['service']))
 HTML = []
 app.send_mail = lambda to, subj, text, html_body=None: (MAIL.append((to, subj, text)), HTML.append(html_body))
 tmp = tempfile.mkdtemp()
@@ -113,42 +116,44 @@ def call(method, path, body=None, origin=ORIGIN, ctype='application/json', ip='1
 
 day = (datetime.now(app.TZ) + timedelta(days=2)).date().isoformat()
 form = {'name': 'Иван', 'phone': '+7 (912) 345-67-89', 'car': '', 'service': 'Диагностика',
-        'date': day, 'time': '10:00', 'problem': 'Не заводится', 'consent': True}
+        'date': day, 'problem': 'Не заводится', 'consent': True}
 
-code, body, h = call('GET', f'/api/slots?date={day}')
-assert (code, body, h['Access-Control-Allow-Origin']) == (200, {'busy': []}, ORIGIN)
+code, body, h = call('GET', '/api/days')
+assert (code, h['Access-Control-Allow-Origin']) == (200, ORIGIN) and body['busy'].get(day, []) == []
+assert call('GET', f'/api/slots?date={day}')[0] == 404  # выбора времени больше нет
 code, _, h = call('OPTIONS', '/api/booking')
 assert code == 204 and 'POST' in h['Access-Control-Allow-Methods']
 assert call('OPTIONS', '/api/booking', origin='https://evil.example')[0] == 403
-assert call('GET', f'/api/slots?date={day}', origin='https://evil.example')[0] == 403
-assert call('GET', '/api/slots?date=2099-01-01')[0] == 400
 
 assert call('POST', '/api/booking', form)[:2] == (200, {'ok': True, 'confirmed': True})
-assert len(CAL) == 1 and MAIL[-1][0] == 'master@x' and '+79123456789' in MAIL[-1][2]
+assert len(CREATED) == 1 and MAIL[-1][0] == 'master@x' and '+79123456789' in MAIL[-1][2]
 assert 'href="tel:+79123456789"' in HTML[-1] and 'Позвонить клиенту' in HTML[-1]
-assert call('GET', f'/api/slots?date={day}')[1] == {'busy': ['10:00']}  # кэш сброшен после записи
+assert 'время согласовать по телефону' in MAIL[-1][2]
+CAL.append((*app.day_bounds(date.fromisoformat(day)), 'Выходной'))  # мастер закрыл день, пока клиент заполнял
 assert call('POST', '/api/booking', {**form, 'phone': '9000000001'})[:2] == (409, {'error': 'taken'})
+CAL.pop()
 
 n_mail = len(MAIL)
-assert call('POST', '/api/booking', {**form, 'time': '12:00', 'website': 'spam'})[:2] == (200, {'ok': True})
-assert len(CAL) == 1 and len(MAIL) == n_mail  # ловушка: ничего не записано и не отправлено
+assert call('POST', '/api/booking', {**form, 'website': 'spam'})[:2] == (200, {'ok': True})
+assert len(CREATED) == 1 and len(MAIL) == n_mail  # ловушка: ничего не записано и не отправлено
 
-code, body, _ = call('POST', '/api/booking', {**form, 'time': '11:00', 'consent': False})
+code, body, _ = call('POST', '/api/booking', {**form, 'consent': False})
 assert (code, body['fields']) == (400, ['consent'])
 assert call('POST', '/api/booking', form, ctype='text/plain')[0] == 415
 assert call('POST', '/api/booking', form, origin='https://evil.example')[0] == 403
 
-assert call('POST', '/api/booking', {**form, 'time': '11:00', 'phone': '9000000002'})[0] == 200  # 2-я с этого IP
-assert call('POST', '/api/booking', {**form, 'time': '12:00', 'phone': '9000000003'})[:2] == (429, {'error': 'limit'})
-assert call('POST', '/api/booking', {**form, 'time': '12:00'}, ip='2.2.2.2')[0] == 200  # 2-я с этого номера
-assert call('POST', '/api/booking', {**form, 'time': '14:00'}, ip='4.4.4.4')[0] == 429  # 3-я с номера, IP другой
+assert call('POST', '/api/booking', {**form, 'phone': '9000000002'})[0] == 200  # 2-я с этого IP
+assert call('POST', '/api/booking', {**form, 'phone': '9000000003'})[:2] == (429, {'error': 'limit'})
+assert call('POST', '/api/booking', form, ip='2.2.2.2')[0] == 200  # 2-я с этого номера
+assert call('POST', '/api/booking', form, ip='4.4.4.4')[0] == 429  # 3-я с номера, IP другой
 
 DOWN.append(1)  # календарь лёг: заявку не теряем
-code, body, _ = call('POST', '/api/booking', {**form, 'time': '13:00', 'phone': '9000000004'}, ip='3.3.3.3')
+code, body, _ = call('POST', '/api/booking', {**form, 'phone': '9000000004'}, ip='3.3.3.3')
 assert (code, body) == (200, {'ok': True, 'confirmed': False})
 assert MAIL[-1][1].startswith('⚠') and 'НЕ добавлена' in MAIL[-1][2]
 assert 'заявки НЕТ в календаре' in HTML[-1]
-assert call('GET', f'/api/slots?date={day}')[0] == 503
+app._days_cache[1] = None
+assert call('GET', '/api/days')[0] == 503
 DOWN.clear()
 
 # --- личные данные: у заявок в календаре в базе нет имени и телефона, у потерянных — есть ---

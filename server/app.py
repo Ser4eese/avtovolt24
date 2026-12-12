@@ -282,19 +282,21 @@ def describe(b):
     return '\n'.join(p for p in parts if p)
 
 
-def build_ics(uid, b, start):
+def build_ics(uid, b, d):
+    """Заявка = напоминание «перезвонить» на весь день: время мастер согласует по телефону и ставит сам.
+    TRANSP:TRANSPARENT — день остаётся свободным для других заявок."""
     lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Avtovolt24//booking//RU', 'BEGIN:VEVENT',
              f'UID:{uid}', f'DTSTAMP:{ical_utc(datetime.now(timezone.utc))}',
-             f'DTSTART:{ical_utc(start)}', f'DTEND:{ical_utc(start + SLOT)}',
-             'SUMMARY:' + ical_escape(f"{b['service']} — {b['name']}"),
+             f'DTSTART;VALUE=DATE:{d:%Y%m%d}', f'DTEND;VALUE=DATE:{d + timedelta(days=1):%Y%m%d}', 'TRANSP:TRANSPARENT',
+             'SUMMARY:' + ical_escape(f"Перезвонить: {b['service']} — {b['name']}"),
              'DESCRIPTION:' + ical_escape(describe(b)),
              'END:VEVENT', 'END:VCALENDAR']
     return '\r\n'.join(fold(l) for l in lines) + '\r\n'
 
 
-def calendar_create(uid, b, start):
+def calendar_create(uid, b, d):
     url = CFG['CALDAV_URL'].rstrip('/') + f'/{uid}.ics'
-    dav('PUT', url, build_ics(uid, b, start).encode(),
+    dav('PUT', url, build_ics(uid, b, d).encode(),
         headers={'Content-Type': 'text/calendar; charset=utf-8', 'If-None-Match': '*'})
 
 
@@ -395,9 +397,10 @@ def send_mail(to, subject, text, html_body=None):
         s.send_message(msg)
 
 
-def notify_booking(b, d, t, in_cal):
-    subject = f"Новая заявка: {fmt_day(d)}, {t} — {b['service']}"
-    lines = [f'{fmt_day(d)}, {t}', f"Услуга: {b['service']}", f"Имя: {b['name']}", f"Телефон: {b['phone']}"]
+def notify_booking(b, d, in_cal):
+    when = f'{fmt_day(d)}, время согласовать по телефону'
+    subject = f"Новая заявка: {fmt_day(d)} — {b['service']}"
+    lines = [when, f"Услуга: {b['service']}", f"Имя: {b['name']}", f"Телефон: {b['phone']}"]
     lines += [f"Авто: {b['car']}"] * bool(b['car']) + [f"Что случилось: {b['problem']}"] * bool(b['problem'])
     if not in_cal:
         subject = '⚠ ' + subject
@@ -405,7 +408,7 @@ def notify_booking(b, d, t, in_cal):
     p = b['phone']
     rows = [('Имя', b['name']), ('Телефон', (f'+7 ({p[2:5]}) {p[5:8]}-{p[8:10]}-{p[10:12]}', f'tel:{p}'))]
     rows += [('Авто', b['car'])] * bool(b['car']) + [('Что случилось', b['problem'])] * bool(b['problem'])
-    page = mail_html(b['service'], f'{fmt_day(d)}, {t}', rows,
+    page = mail_html(b['service'], when, rows,
                      warn='' if in_cal else 'Календарь не ответил: заявки НЕТ в календаре. Перезвоните клиенту и внесите её вручную.',
                      button=('Позвонить клиенту', f"tel:{b['phone']}"))
     try:
@@ -437,7 +440,7 @@ def ip_hash(con, ip):
 # ---------- статистика ----------
 
 # Что присылает сайт: один раз за просмотр страницы, без IP, без cookies и без содержимого полей
-PAGE_EVENTS = {'view', 'view_bot', 'call', 'booking_seen', 'form_start', 'f_name', 'f_phone', 'f_day', 'f_time',
+PAGE_EVENTS = {'view', 'view_bot', 'call', 'booking_seen', 'form_start', 'f_name', 'f_phone', 'f_day',
                'f_consent', 'submit', 'submit_invalid', 'sent', 'taken', 'send_error'}
 BOT_UA = re.compile(r'bot|crawl|spider|slurp|headless|phantom|python|curl|wget|httpclient|java/|go-http|scrapy', re.I)
 MAX_EVENTS_PER_DAY = 50_000  # чтобы флуд не раздул базу
@@ -492,9 +495,9 @@ def funnel(stats, day):
             f'  Долистали до записи: {g("booking_seen", 0)}',
             f'  Начали заполнять форму: {g("form_start", 0)}',
             f'    заполнили: имя {g("f_name", 0)} · телефон {g("f_phone", 0)} · день {g("f_day", 0)}'
-            f' · время {g("f_time", 0)} · согласие {g("f_consent", 0)}',
+            f' · согласие {g("f_consent", 0)}',
             f'  Нажали «Отправить»: {g("submit", 0)} (не прошли проверку полей: {g("submit_invalid", 0)})',
-            f'  Заявка ушла: {g("sent", 0)} (время уже заняли: {g("taken", 0)}, ошибка отправки: {g("send_error", 0)})',
+            f'  Заявка ушла: {g("sent", 0)} (день закрыли, пока заполняли: {g("taken", 0)}, ошибка отправки: {g("send_error", 0)})',
             f'  Боты: {g("view_bot", 0)}, попались в ловушку формы {g("honeypot", 0)},'
             f' упёрлись в лимит заявок {g("limit", 0)}',
             '  (боты без JavaScript, например поисковые роботы, сюда не попадают)']
@@ -538,11 +541,10 @@ def validate(data, now=None):
     b['service'] = data.get('service')
     if b['service'] not in SERVICES:
         err.append('service')
-    d, t = parse_date(data.get('date')), data.get('time')
-    if not d or not now.date() <= d <= now.date() + timedelta(days=MAX_DAYS):
+    d = parse_date(data.get('date'))
+    if (not d or not now.date() <= d <= now.date() + timedelta(days=MAX_DAYS)
+            or not any(slot_start(d, h) >= now + LEAD for h in HOURS)):
         err.append('date')
-    elif t not in HOURS or slot_start(d, t) < now + LEAD:
-        err.append('time')
     if data.get('consent') is not True:
         err.append('consent')
     return b, err
@@ -558,7 +560,7 @@ def book(data, ip):
     b, err = validate(data)
     if err:
         return 400, {'error': 'invalid', 'fields': err}
-    d, t = parse_date(data['date']), data['time']
+    d = parse_date(data['date'])
     with BOOK_LOCK, closing(db()) as con:
         iph = ip_hash(con, ip)
         since = utc_stamp(datetime.now(timezone.utc) - timedelta(days=1))
@@ -570,9 +572,9 @@ def book(data, ip):
             return 429, {'error': 'limit'}
         uid = uuid.uuid4().hex
         try:
-            if t in get_busy(d, fresh=True):
+            if len(get_busy(d, fresh=True)) == len(HOURS):  # пока заполняли, мастер закрыл день
                 return 409, {'error': 'taken'}
-            calendar_create(uid, b, slot_start(d, t))
+            calendar_create(uid, b, d)
             in_cal = 1
         except CalendarError as e:
             log(f'календарь: {e}')
@@ -583,10 +585,10 @@ def book(data, ip):
         with con:
             con.execute('INSERT INTO bookings(created, date, time, name, phone, car, service, problem, ip, uid, in_calendar) '
                         'VALUES(?,?,?,?,?,?,?,?,?,?,?)',
-                        (utc_stamp(), d.isoformat(), t, pd[0], pd[1], pd[2], b['service'], pd[3], iph, uid, in_cal))
+                        (utc_stamp(), d.isoformat(), '', pd[0], pd[1], pd[2], b['service'], pd[3], iph, uid, in_cal))
         with _cache_lock:
             _cache.pop(d, None)
-    notify_booking(b, d, t, in_cal)
+    notify_booking(b, d, in_cal)
     return 200, {'ok': True, 'confirmed': bool(in_cal)}
 
 
@@ -642,22 +644,12 @@ class Handler(BaseHTTPRequestHandler):
         u = urllib.parse.urlsplit(self.path)
         if u.path == '/api/health':
             return self.reply(200, {'ok': True})
-        if u.path not in ('/api/slots', '/api/days'):
+        if u.path != '/api/days':
             return self.reply(404, {'error': 'not_found'})
         if self.foreign():
             return self.reply(403, {'error': 'origin'})
-        if u.path == '/api/days':
-            try:
-                return self.reply(200, {'busy': get_busy_days()})
-            except CalendarError as e:
-                log(f'календарь: {e}')
-                return self.reply(503, {'error': 'calendar'})
-        d = parse_date(urllib.parse.parse_qs(u.query).get('date', [''])[0])
-        today = datetime.now(TZ).date()
-        if not d or not today <= d <= today + timedelta(days=MAX_DAYS):
-            return self.reply(400, {'error': 'date'})
         try:
-            self.reply(200, {'busy': get_busy(d)})
+            self.reply(200, {'busy': get_busy_days()})
         except CalendarError as e:
             log(f'календарь: {e}')
             self.reply(503, {'error': 'calendar'})
@@ -772,7 +764,7 @@ def morning(stats_day=None):
         lines.append(f'  {when}  {title}')
     if lost:
         lines += ['', 'Эти заявки не попали в календарь (если уже внесли вручную, не обращайте внимания):']
-        lines += [f'  {fmt_day(date.fromisoformat(d))}, {t} — {s}, {n}, {p}' for d, t, s, n, p in lost]
+        lines += [f'  {fmt_day(date.fromisoformat(d))} — {s}, {n}, {p}' for d, t, s, n, p in lost]
     lines += ['', f'Новых заявок с сайта {fmt_day(yday)}: {new}', '', *funnel(stats, yday), '', f'Сервер: {status}']
     count = 'нет данных' if events is None else len(events)
     title = f'Сегодня, {fmt_day(today)}: записей {count}'
@@ -784,16 +776,16 @@ def morning(stats_day=None):
                     for s, e, t in events] or [('Записей нет', '')]
     extra = mail_section('Записи на сегодня', day_rows)
     if lost:
-        extra += mail_section('Не попали в календарь', [(f'{fmt_day(date.fromisoformat(d))}, {t}', f'{s_}, {n}, {p_}')
+        extra += mail_section('Не попали в календарь', [(f'{fmt_day(date.fromisoformat(d))}', f'{s_}, {n}, {p_}')
                                                         for d, t, s_, n, p_ in lost], 'Если уже внесли вручную, не обращайте внимания')
     extra += f'<div style="margin-top:20px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B7684">Сайт за {fmt_day(yday)}</div>'
     extra += mail_tiles([(g('view', 0), 'посетителей'), (g('call', 0), 'нажали на номер'), (new, 'заявок')])
     extra += mail_section('Как шли к записи', [
         ('Долистали до записи', g('booking_seen', 0)), ('Начали заполнять форму', g('form_start', 0)),
         ('Заполнили имя / телефон', f"{g('f_name', 0)} / {g('f_phone', 0)}"),
-        ('Выбрали день / время', f"{g('f_day', 0)} / {g('f_time', 0)}"), ('Отметили согласие', g('f_consent', 0)),
+        ('Выбрали день', g('f_day', 0)), ('Отметили согласие', g('f_consent', 0)),
         ('Нажали «Отправить»', g('submit', 0)), ('Не прошли проверку полей', g('submit_invalid', 0)),
-        ('Заявка ушла', g('sent', 0)), ('Время уже заняли', g('taken', 0)), ('Ошибка отправки', g('send_error', 0))])
+        ('Заявка ушла', g('sent', 0)), ('День закрыли, пока заполняли', g('taken', 0)), ('Ошибка отправки', g('send_error', 0))])
     extra += mail_section('Боты', [('Ботов', g('view_bot', 0)), ('Попались в ловушку формы', g('honeypot', 0)),
                                    ('Упёрлись в лимит заявок', g('limit', 0))], 'Боты без JavaScript сюда не попадают')
     send_mail(CFG['NOTIFY_TO'], f"{'⚠ ' * bool(problems)}Автовольт 24, {fmt_day(today)}: записей {count}", '\n'.join(lines),

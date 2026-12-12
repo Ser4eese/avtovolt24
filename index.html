@@ -295,14 +295,14 @@
 
   /* Чипы (радио) */
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip input, .day input, .slot input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip input, .day input { position: absolute; opacity: 0; pointer-events: none; }
   .chip > span {
     display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px;
     border: 1.5px solid var(--line); cursor: pointer; font-weight: 500; font-size: 16px; user-select: none;
   }
-  .chip > span:hover, .day > span:hover, .slot > span:hover { border-color: var(--ink); }
-  .chip input:checked + span, .day input:checked + span, .slot input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .chip input:focus-visible + span, .day input:focus-visible + span, .slot input:focus-visible + span { box-shadow: var(--focus); }
+  .chip > span:hover, .day > span:hover { border-color: var(--ink); }
+  .chip input:checked + span, .day input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chip input:focus-visible + span, .day input:focus-visible + span { box-shadow: var(--focus); }
 
   /* Лента дат */
   .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
@@ -319,11 +319,6 @@
   .day.is-today > span { border-color: var(--accent); }
   .wd-short { display: none; }
 
-  .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
-  .slot > span {
-    display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 8px;
-    border: 1.5px solid var(--line); cursor: pointer; font-weight: 600; font-variant-numeric: tabular-nums; user-select: none;
-  }
 
   .submit-row { display: grid; gap: 12px; }
   .submit-row .btn { width: 100%; }
@@ -341,12 +336,6 @@
   .status .icon { margin-top: 2px; }
   .status > div { flex: 1; min-width: 0; }
   .status-ok { background: #E6F4EC; color: var(--ok); }
-  .addcal { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; color: var(--ink); }
-  .addcal span { grid-column: 1 / -1; font-size: 15px; }
-  .addcal .btn { min-height: 48px; padding: 0 12px; font-size: 15px; gap: 8px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
-  .addcal .btn:hover, .addcal .btn:active { background: var(--surface); color: var(--accent); border-color: var(--accent); }
-  .addcal .btn .icon { width: 18px; height: 18px; flex: none; }
-  @media (max-width: 480px) { .addcal { grid-template-columns: 1fr; } }
   .status-err { background: #FBE9E8; color: var(--err); }
   .err-call { display: flex; width: 100%; margin-top: 12px; min-height: 48px; gap: 8px; background: var(--err); border-color: var(--err); color: #fff; font-size: 15px; }
   .err-call:hover, .err-call:active { background: var(--err); color: #fff; filter: brightness(.95); }
@@ -696,10 +685,10 @@
   <div class="wrap booking-layout">
     <div class="booking-aside">
       <h2 id="book-title">Запись в сервис</h2>
-      <p>Выберите удобное время, и я перезвоню, чтобы подтвердить. Если срочно, просто позвоните.</p>
+      <p>Выберите удобный день, я перезвоню и договоримся о времени. Если срочно, просто позвоните.</p>
       <ol class="steps">
-        <li><div><b>Заявка</b><span>Вы выбираете день и время</span></div></li>
-        <li><div><b>Звонок</b><span>Перезваниваю и уточняю, что с машиной</span></div></li>
+        <li><div><b>Заявка</b><span>Вы выбираете удобный день</span></div></li>
+        <li><div><b>Звонок</b><span>Перезваниваю, уточняю, что с машиной, и согласуем время</span></div></li>
         <li><div><b>Диагностика</b><span>Приезжаете в сервис, нахожу причину, называю цену</span></div></li>
         <li><div><b>Ремонт</b><span>Выполняю ремонт и предоставляю гарантию</span></div></li>
       </ol>
@@ -746,12 +735,6 @@
         <p class="msg" role="alert"><svg class="icon"><use href="#i-x"/></svg>Выберите день</p>
       </fieldset>
 
-      <fieldset class="field" id="f-time" hidden>
-        <legend>Время <span class="req" aria-hidden="true">*</span></legend>
-        <div class="slots" id="slots"></div>
-        <p class="msg" role="alert"><svg class="icon"><use href="#i-x"/></svg><span id="time-msg">Выберите время</span></p>
-      </fieldset>
-
       <div class="field" id="f-comment">
         <label class="label" for="comment">Что случилось <span class="req" aria-hidden="true">*</span></label>
         <textarea class="input" id="comment" name="Комментарий" required placeholder="Утром не заводится, на панели горит чек" aria-describedby="comment-msg"></textarea>
@@ -768,17 +751,12 @@
 
       <div class="submit-row">
         <button type="submit" class="btn btn-primary" id="submitBtn"><span class="spinner" aria-hidden="true"></span><span class="btn-label">Записаться</span></button>
-        <p class="hint">Перезвоню в течение часа в рабочее время, чтобы подтвердить запись</p>
+        <p class="hint">Перезвоню в течение часа в рабочее время и предложу удобное время</p>
       </div>
 
       <div class="status status-ok" id="success" role="status">
         <svg class="icon"><use href="#i-check"/></svg>
-        <div><strong>Заявка отправлена</strong>Перезвоню в течение часа в рабочее время.
-          <div class="addcal">
-            <span>Добавить в свой календарь:</span>
-            <a class="btn" id="gcal" target="_blank" rel="noopener"><svg class="icon"><use href="#i-cal"/></svg>Google Календарь</a>
-            <a class="btn" id="ics" download="avtovolt24.ics"><svg class="icon"><use href="#i-cal"/></svg>Apple, Outlook, Яндекс</a>
-          </div>
+        <div><strong>Заявка отправлена</strong>Перезвоню в течение часа в рабочее время и предложу удобное время.
         </div>
       </div>
       <div class="status status-err" id="error" role="alert">
@@ -829,8 +807,6 @@
   const MON = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
 
   const daysEl = document.getElementById('days');
-  const slotsEl = document.getElementById('slots');
-  const timeField = document.getElementById('f-time');
   const pad = n => String(n).padStart(2, '0');
   const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
@@ -854,39 +830,11 @@
       label.innerHTML = `<input type="radio" name="Дата" value="${value}"><span><span class="wd">${wd}</span><span class="num">${d.getDate()}</span><span class="mon">${MON[d.getMonth()]}</span></span>`;
       const input = label.querySelector('input');
       input.disabled = !HOURS.some(h => slotOpen(value, h));
-      input.addEventListener('change', () => { renderSlots(value); clearErr('f-date'); });
+      input.addEventListener('change', () => clearErr('f-date'));
       daysEl.appendChild(label);
     }
   }
 
-  function renderSlots(dateIso) {
-    slotsEl.innerHTML = '';
-    timeField.hidden = false;
-    // Показываем только свободное время: занятые и прошедшие часы не рисуем
-    const known = daysBusy[dateIso] || [];
-    HOURS.filter(h => slotOpen(dateIso, h) && !known.includes(h)).forEach(h => {
-      const label = document.createElement('label');
-      label.className = 'slot';
-      label.innerHTML = `<input type="radio" name="Время" value="${h}"><span>${h}</span>`;
-      label.querySelector('input').addEventListener('change', () => clearErr('f-time'));
-      slotsEl.appendChild(label);
-    });
-    loadBusy(dateIso);
-  }
-
-  // Занятое время берём из календаря мастера; сервер всё равно перепроверит при записи
-  let busyReq = 0;
-  async function loadBusy(dateIso) {
-    const req = ++busyReq;
-    try {
-      const res = await fetch(`/api/slots?date=${dateIso}`);
-      if (!res.ok || req !== busyReq) return;
-      const { busy } = await res.json();
-      slotsEl.querySelectorAll('input').forEach(i => { if (busy.includes(i.value)) i.closest('label').remove(); });
-    } catch {}  // календарь недоступен: показываем все слоты
-  }
-
-  let daysBusy = {};
   renderDays();
 
   // Дни, где у мастера всё занято (смена, выходной), убираем из сетки
@@ -895,11 +843,9 @@
       const res = await fetch('/api/days');
       if (!res.ok) return;
       const { busy } = await res.json();
-      daysBusy = busy;
       daysEl.querySelectorAll('input').forEach(i => {
         const b = busy[i.value] || [];
         if (!HOURS.every(h => b.includes(h) || !slotOpen(i.value, h))) return;
-        if (i.checked) timeField.hidden = true;
         i.closest('label').remove();
       });
       document.getElementById('noDays').hidden = !!daysEl.querySelector('input');
@@ -981,27 +927,6 @@
     clearErr('f-phone');
   });
 
-  // «Добавить в календарь»: событие собирается в браузере, сервер в этом не участвует
-  function fillAddCal(service, dateIso, time) {
-    const start = new Date(`${dateIso}T${time}:00+07:00`);  // Новокузнецк, UTC+7
-    const end = new Date(start.getTime() + 3600e3);
-    const z = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-    const title = `Автовольт 24: ${service}`;
-    const where = 'Новокузнецк, Кузнецкое шоссе, 1а, корпус 5';
-    const note = [`Запись: ${service}, ${time}`, 'Телефон: +7 (933) 194-77-10',
-      'Маршрут и отзывы: https://2gis.ru/novokuznetsk/geo/70000001117369117',
-      'Если планы изменятся, позвоните, перенесём.'].join('\n');
-    document.getElementById('gcal').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&' +
-      new URLSearchParams({ text: title, dates: `${z(start)}/${z(end)}`, location: where, details: note });
-    const esc = s => s.replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
-    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Avtovolt 24//RU', 'BEGIN:VEVENT',
-      `UID:${z(start)}-${visit}@avtovolt24`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(start)}`, `DTEND:${z(end)}`,
-      `SUMMARY:${esc(title)}`, `LOCATION:${esc(where)}`, `DESCRIPTION:${esc(note)}`,
-      'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', `DESCRIPTION:${esc(title)}`, 'END:VALARM',
-      'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-    document.getElementById('ics').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
-  }
-
   // Фото в первом экране: сами листаются, стрелки и свайп; после ручного листания автопрокрутка продолжается через 8 с
   (() => {
     const box = document.querySelector('.slides');
@@ -1075,12 +1000,10 @@
   document.getElementById('name').addEventListener('input', e => e.target.value.trim() && track('f_name'));
   document.getElementById('phone').addEventListener('input', e => phoneDigits(e.target.value).length === 10 && track('f_phone'));
   daysEl.addEventListener('change', () => track('f_day'));
-  slotsEl.addEventListener('change', () => track('f_time'));
   document.getElementById('consent').addEventListener('change', e => e.target.checked && track('f_consent'));
 
   function setErr(id, bad) {
     const f = document.getElementById(id);
-    if (id === 'f-time' && !bad) document.getElementById('time-msg').textContent = 'Выберите время';
     f.classList.toggle('has-error', bad);
     const input = f.querySelector('.input, #consent');
     if (input) input.setAttribute('aria-invalid', bad);
@@ -1097,7 +1020,6 @@
       setErr('f-name', !form.elements['Имя'].value.trim()) && 'name',
       setErr('f-phone', !/^[3-9]\d{9}$/.test(phoneDigits(form.elements['Телефон'].value))) && 'phone',
       setErr('f-date', !form.querySelector('[name="Дата"]:checked')) && 'days',
-      setErr('f-time', !form.querySelector('[name="Время"]:checked')) && 'slots',
       setErr('f-comment', !form.elements['Комментарий'].value.trim()) && 'comment',
       setErr('f-consent', !document.getElementById('consent').checked) && 'consent',
     ].filter(Boolean);
@@ -1126,25 +1048,21 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: val('Имя'), phone: val('Телефон'), car: val('Авто'), service: val('Услуга'),
-          date: val('Дата'), time: val('Время'), problem: val('Комментарий'),
+          date: val('Дата'), problem: val('Комментарий'),
           consent: document.getElementById('consent').checked, website: val('_gotcha'),
         }),
       });
       if (res.status === 409) {
         track('taken');
-        // Пока заполняли, это время заняли
-        document.getElementById('time-msg').textContent = 'Это время уже заняли, выберите другое';
-        setErr('f-time', true);
-        loadBusy(val('Дата'));
-        document.getElementById('f-time').scrollIntoView({ block: 'center' });
+        // Пока заполняли, этот день заняли целиком
+        setErr('f-date', true);
+        loadDays();
+        document.getElementById('f-date').scrollIntoView({ block: 'center' });
         return;
       }
       if (!res.ok) throw new Error(res.status === 429 ? 'limit' : 'server');
       track('sent');
-      fillAddCal(val('Услуга'), val('Дата'), val('Время'));
       form.reset();
-      slotsEl.innerHTML = '';
-      timeField.hidden = true;
       success.classList.add('show');
       success.scrollIntoView({ block: 'center' });
     } catch (err) {
