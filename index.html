@@ -178,16 +178,18 @@
   .btn-ghost:hover { background: var(--ink); color: #fff; }
 
   /* Схема */
-  .schematic { width: 100%; height: auto; }
-  .schematic text { font-family: 'Golos Text', sans-serif; font-size: 13px; fill: var(--muted); }
-  .current { stroke-dasharray: 60 1400; stroke-dashoffset: 60; animation: flow 2.4s .4s ease-in-out 1 forwards; }
-  .lamp-glow { opacity: 0; animation: glow .4s 2.5s forwards; }
-  @keyframes flow { to { stroke-dashoffset: -1340; } }
-  @keyframes glow { to { opacity: 1; } }
+  /* Фото из сервиса */
+  .hero-photos { position: relative; justify-self: end; width: 100%; max-width: 460px; }
+  .slides { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; aspect-ratio: 4 / 5; border-radius: 20px; scrollbar-width: none; background: rgba(255,255,255,.06); }
+  .slides::-webkit-scrollbar { display: none; }
+  .slides img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; }
+  .slides:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .dots { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 4px; }
+  .dots button { width: 28px; height: 28px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+  .dots button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.55); transition: width .2s, background .2s; }
+  .dots button[aria-current="true"]::before { width: 22px; border-radius: 4px; background: #fff; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .current { animation: none; display: none; }
-    .lamp-glow { animation: none; opacity: 1; }
     .spinner { animation-duration: 1.6s; }
     .callbar, .callbar.is-shown { transition: none; }
   }
@@ -356,7 +358,8 @@
   @media (max-width: 860px) {
     .hero { padding: 36px 0 32px; }
     .hero .wrap, .booking-layout { grid-template-columns: 1fr; gap: 32px; }
-    .schematic { max-width: 460px; }
+    .hero-photos { justify-self: stretch; max-width: none; }
+    .slides { aspect-ratio: 4 / 3; border-radius: 16px; }
     footer .wrap { grid-template-columns: 1fr; }
   }
   @media (max-width: 560px) {
@@ -366,7 +369,6 @@
     .hero-actions .btn { flex: 1 1 100%; }
     .sheet { padding: 0; border: 0; border-radius: 0; background: none; }
     .booking-aside .steps, .booking-aside > .btn { display: none; }
-    .schematic { display: none; }
     .chips { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; }
     .chip { display: grid; }
     .chip > span { width: 100%; justify-content: center; text-align: center; padding: 6px 10px; line-height: 1.25; }
@@ -419,9 +421,6 @@
   .hero .btn-ghost { color: #fff; border-color: #fff; }
   .hero .btn-ghost:hover { background: #fff; color: var(--hero); }
   .hero .hours .dot { background: #5BE38A; }
-  .hero .schematic text { fill: #E8C9CF; }
-  .hero .schematic [stroke="#14202E"] { stroke: #fff; }
-  .hero .schematic [stroke-width="2"] { stroke: var(--ink); }
   .svc .kicker { align-self: flex-start; background: #F5E1B0; color: var(--ink); padding: 3px 10px; border-radius: 6px; }
   .steps li::before { background: #F5E1B0; border-color: #F5E1B0; }
 </style>
@@ -463,42 +462,20 @@
       <a class="rating" href="https://2gis.ru/novokuznetsk/firm/70000001117369117/tab/reviews" target="_blank" rel="noopener"><img class="brand-ico" src="icons/2gis.svg" alt="" width="20" height="20"><span class="stars" aria-hidden="true">★★★★★</span><span><b>5,0</b> в 2ГИС, 7 отзывов</span></a>
     </div>
 
-    <svg class="schematic" viewBox="0 0 480 300" role="img" aria-label="Схема: аккумулятор, предохранитель и стартер в одной цепи">
-      <!-- провода -->
-      <path d="M90 70 H240 M300 70 H400 V130" stroke="#D7262E" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <path d="M400 190 V240 H90 V180" stroke="#14202E" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <path d="M90 70 V120" stroke="#D7262E" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <!-- ток -->
-      <path class="current" d="M90 120 V70 H400 V130 M400 190 V240 H90 V180" stroke="#FFC20E" stroke-width="6" fill="none" stroke-linecap="round"/>
-      <!-- АКБ -->
-      <g stroke="#14202E" stroke-linecap="round">
-        <line x1="62" y1="124" x2="118" y2="124" stroke-width="4"/>
-        <line x1="74" y1="138" x2="106" y2="138" stroke-width="4"/>
-        <line x1="62" y1="152" x2="118" y2="152" stroke-width="4"/>
-        <line x1="74" y1="166" x2="106" y2="166" stroke-width="4"/>
-        <line x1="90" y1="166" x2="90" y2="180" stroke-width="4"/>
-        <line x1="90" y1="120" x2="90" y2="124" stroke-width="4"/>
-      </g>
-      <text x="130" y="140">АКБ 12 В</text>
-      <text x="130" y="158" style="font-weight:700;fill:#D7262E">+</text>
-      <!-- предохранитель -->
-      <rect x="240" y="58" width="60" height="24" rx="4" fill="#fff" stroke="#14202E" stroke-width="3"/>
-      <line x1="248" y1="70" x2="292" y2="70" stroke="#14202E" stroke-width="2"/>
-      <text x="228" y="44">Предохранитель</text>
-      <!-- стартер -->
-      <circle class="lamp-glow" cx="400" cy="160" r="40" fill="#FFC20E" opacity=".35"/>
-      <circle cx="400" cy="160" r="30" fill="#fff" stroke="#14202E" stroke-width="3"/>
-      <text x="400" y="167" text-anchor="middle" style="font-size:20px;font-weight:800;fill:#14202E">M</text>
-      <text x="340" y="215" text-anchor="end">Стартер</text>
-      <!-- масса -->
-      <g stroke="#14202E" stroke-width="3" stroke-linecap="round">
-        <line x1="240" y1="240" x2="240" y2="258"/>
-        <line x1="224" y1="258" x2="256" y2="258"/>
-        <line x1="230" y1="266" x2="250" y2="266"/>
-        <line x1="236" y1="274" x2="244" y2="274"/>
-      </g>
-      <text x="262" y="274">Масса</text>
-    </svg>
+    <div class="hero-photos" role="region" aria-roledescription="карусель" aria-label="Фото из сервиса">
+      <div class="slides" tabindex="0">
+        <img src="photos/work-1.jpg" alt="Mercedes на подъёмнике в сервисе" width="1000" height="1257" fetchpriority="high">
+        <img src="photos/work-2.jpg" alt="Volkswagen Touareg после ремонта фар" width="1000" height="1246" loading="lazy">
+        <img src="photos/work-3.jpg" alt="Рабочее место автоэлектрика с инструментом" width="1000" height="674" loading="lazy">
+        <img src="photos/work-4.jpg" alt="Фары после ремонта, вечер" width="1000" height="1257" loading="lazy">
+      </div>
+      <div class="dots">
+        <button type="button" aria-label="Фото 1" aria-current="true"></button>
+        <button type="button" aria-label="Фото 2"></button>
+        <button type="button" aria-label="Фото 3"></button>
+        <button type="button" aria-label="Фото 4"></button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -952,6 +929,21 @@
       'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     document.getElementById('ics').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
   }
+
+  // Фото в первом экране: свайп, точки, тихая автопрокрутка
+  (() => {
+    const box = document.querySelector('.slides'), dots = [...document.querySelectorAll('.dots button')];
+    if (!box) return;
+    const go = i => box.scrollTo({ left: i * box.clientWidth });
+    const cur = () => Math.round(box.scrollLeft / box.clientWidth);
+    dots.forEach((d, i) => d.addEventListener('click', () => { stop(); go(i); }));
+    box.addEventListener('scroll', () => dots.forEach((d, i) => d.setAttribute('aria-current', i === cur())), { passive: true });
+    let timer = null;
+    const stop = () => { clearInterval(timer); timer = null; };
+    ['pointerdown', 'wheel', 'keydown', 'focusin'].forEach(e => box.addEventListener(e, stop, { passive: true }));
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      timer = setInterval(() => { if (!document.hidden) go((cur() + 1) % dots.length); }, 5000);
+  })();
 
   // Валидация и отправка
   const form = document.getElementById('bookingForm');
