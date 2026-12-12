@@ -13,7 +13,7 @@ python3 server/test_app.py >/dev/null 2>&1 || { echo "Тесты бэкенда 
 
 # macOS: без ._-файлов и расширенных атрибутов в архиве
 export COPYFILE_DISABLE=1
-TAR=(tar --no-xattrs --no-mac-metadata --exclude __pycache__ -czf -)
+TAR=(tar --no-xattrs --no-mac-metadata --exclude __pycache__ --exclude '.env*' -czf -)
 
 # Сайт: только публичные файлы, без server/, черновиков и README. Новая версия встаёт на место старой целиком.
 "${TAR[@]}" index.html privacy.html consent.html robots.txt sitemap.xml llms.txt og.png icons fonts brand/logo |
