@@ -3,7 +3,7 @@
 
 Команды:
   app.py serve      HTTP API на 127.0.0.1:$PORT (снаружи его закрывает Caddy)
-  app.py morning    утреннее письмо: выезды на сегодня + состояние сервера; чистка старых заявок
+  app.py morning    утреннее письмо: записи на сегодня + состояние сервера; чистка старых заявок
   app.py calendars  календари аккаунта с их CALDAV_URL (нужны только CALDAV_USER и CALDAV_PASSWORD)
 
 Только стандартная библиотека, Python 3.10+.
@@ -32,7 +32,7 @@ from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo('Asia/Novokuznetsk')
 HOURS = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00']  # как на сайте
-SLOT = timedelta(minutes=60)   # длительность выезда
+SLOT = timedelta(minutes=60)   # длительность одной записи
 LEAD = timedelta(minutes=60)   # на сегодня: не раньше чем через час
 MAX_DAYS = 13                  # запись на ближайшие 14 дней (сегодня + 13), как на сайте
 SERVICES = {'Диагностика', 'Ремонт электрики', 'Генератор, стартер', 'Сигнализация', 'Прошивка, ключи', 'Другое'}
@@ -530,7 +530,7 @@ def morning():
         lines += [f'  {fmt_day(date.fromisoformat(d))}, {t} — {s}, {n}, {p}' for d, t, s, n, p in lost]
     lines += ['', f'Новых заявок с сайта за сутки: {new}', f'Сервер: {status}']
     count = 'нет данных' if events is None else len(events)
-    send_mail(CFG['NOTIFY_TO'], f"{'⚠ ' * bool(problems)}Автовольт 24, {fmt_day(today)}: выездов {count}", '\n'.join(lines))
+    send_mail(CFG['NOTIFY_TO'], f"{'⚠ ' * bool(problems)}Автовольт 24, {fmt_day(today)}: записей {count}", '\n'.join(lines))
     if CFG.get('HEALTH_TO'):  # короткая сводка без данных клиентов
         send_mail(CFG['HEALTH_TO'], f"{'⚠ ' if problems else ''}Автовольт 24: {status}",
                   f'Сервер: {status}\nНовых заявок за сутки: {new}\nУдалено старых заявок: {deleted}')
