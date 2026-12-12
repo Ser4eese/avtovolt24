@@ -145,8 +145,9 @@
   .rv-board-score b { font-size: 22px; font-weight: 800; }
   .rv-board-count { color: var(--muted); font-size: 15px; }
   .rv-board:hover .rv-board-count { text-decoration: underline; text-underline-offset: 3px; }
-  .rv-list { columns: 3 300px; column-gap: 16px; margin-top: 16px; }
-  .rv { break-inside: avoid; margin: 0 0 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .rv-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+  .rv-list .rv:nth-child(n+7) { display: none; }
+  .rv { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
   .rv-head { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
   .rv-ava { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 18px; background: var(--accent); }
   .rv-ava[data-c="1"] { background: #C98A12; } .rv-ava[data-c="2"] { background: #2F5D50; } .rv-ava[data-c="3"] { background: #3C4A63; }
@@ -158,8 +159,10 @@
   .rv-src a { font-size: 13px; color: var(--muted); text-underline-offset: 3px; }
   .rv-tag { margin-top: 14px; font-size: 15px; color: var(--muted); }
   .rv-tag::before { content: "•"; margin-right: 6px; }
-  .rv-text { margin-top: 8px; font-size: 16px; line-height: 1.5; }
+  .rv-text { margin-top: 8px; font-size: 16px; line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+  @media (max-width: 980px) { .rv-list { grid-template-columns: repeat(2, 1fr); } .rv-list .rv:nth-child(n+5) { display: none; } }
   @media (max-width: 700px) {
+    .rv-list .rv:nth-child(n) { display: block; }
     .rv-list { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 16px; gap: 12px; margin: 16px -16px 0; padding: 0 16px 6px; scrollbar-width: none; }
     .rv-list::-webkit-scrollbar { display: none; }
     .rv { flex: 0 0 86%; scroll-snap-align: start; margin: 0; padding: 18px; }
