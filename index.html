@@ -332,12 +332,13 @@
   .status > div { flex: 1; min-width: 0; }
   .status-ok { background: #E6F4EC; color: var(--ok); }
   .status-err { background: #FBE9E8; color: var(--err); }
-  .err-call { display: flex; width: 100%; margin-top: 12px; min-height: 48px; gap: 8px; background: var(--err); border-color: var(--err); color: #fff; font-size: 15px; }
+  #error-text { display: block; margin-top: 2px; color: var(--ink); opacity: .8; }
+  .err-call { display: flex; width: 100%; margin-top: 14px; min-height: 46px; gap: 8px; background: var(--err); border-color: var(--err); color: #fff; font-size: 15px; }
   .err-call:hover, .err-call:active { background: var(--err); color: #fff; filter: brightness(.95); }
   .err-call .icon { width: 18px; height: 18px; flex: none; margin: 0; }
   .nowrap { white-space: nowrap; }
   @media (max-width: 360px) { .err-lbl { display: none; } }
-  @media (min-width: 561px) { .err-call { display: inline-flex; width: auto; padding: 0 18px; } }
+  @media (min-width: 561px) { .err-call { width: fit-content; padding: 0 20px; } }
   .status strong { display: block; color: var(--ink); }
 
   /* Подвал */
