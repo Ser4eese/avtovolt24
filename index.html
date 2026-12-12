@@ -861,10 +861,12 @@
     const z = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
     const title = `Автовольт 24: ${service}`;
     const where = 'Новокузнецк, Кузнецкое шоссе, 1а, корпус 5';
-    const note = 'Телефон сервиса: +7 (933) 194-77-10';
+    const note = [`Запись: ${service}, ${time}`, 'Телефон: +7 (933) 194-77-10',
+      'Маршрут и отзывы: https://2gis.ru/novokuznetsk/geo/70000001117369117',
+      'Если планы изменятся, позвоните, перенесём.'].join('\n');
     document.getElementById('gcal').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&' +
       new URLSearchParams({ text: title, dates: `${z(start)}/${z(end)}`, location: where, details: note });
-    const esc = s => s.replace(/[\\;,]/g, m => '\\' + m);
+    const esc = s => s.replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
     const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Avtovolt 24//RU', 'BEGIN:VEVENT',
       `UID:${z(start)}-${visit}@avtovolt24`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(start)}`, `DTEND:${z(end)}`,
       `SUMMARY:${esc(title)}`, `LOCATION:${esc(where)}`, `DESCRIPTION:${esc(note)}`,
