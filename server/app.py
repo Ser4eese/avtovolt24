@@ -449,8 +449,9 @@ def book(data, ip):
     with BOOK_LOCK, closing(db()) as con:
         iph = ip_hash(con, ip)
         since = utc_stamp(datetime.now(timezone.utc) - timedelta(days=1))
-        n = con.execute('SELECT COUNT(*) FROM bookings WHERE created > ? AND (ip = ? OR phone = ?)',
-                        (since, iph, b['phone'])).fetchone()[0]
+        phh = ip_hash(con, b['phone'])  # тот же солёный хеш: телефон в базе после записи в календарь не храним
+        n = con.execute('SELECT COUNT(*) FROM bookings WHERE created > ? AND (ip = ? OR phone IN (?, ?))',
+                        (since, iph, b['phone'], phh)).fetchone()[0]
         if n >= PER_DAY_LIMIT:
             track('limit')
             return 429, {'error': 'limit'}
@@ -463,10 +464,13 @@ def book(data, ip):
         except CalendarError as e:
             log(f'календарь: {e}')
             in_cal = 0  # ponytail: календарь лежит -> занятость не проверить; принимаем, мастер подтвердит звонком
+        # Заявка ушла в календарь -> личные данные в базе не храним, остаётся обезличенная строка для лимита.
+        # Не ушла -> храним полностью, чтобы не потерять (утреннее письмо), до даты записи.
+        pd = (None, phh, None, None) if in_cal else (b['name'], b['phone'], b['car'], b['problem'])
         with con:
             con.execute('INSERT INTO bookings(created, date, time, name, phone, car, service, problem, ip, uid, in_calendar) '
                         'VALUES(?,?,?,?,?,?,?,?,?,?,?)',
-                        (utc_stamp(), d.isoformat(), t, b['name'], b['phone'], b['car'], b['service'], b['problem'], iph, uid, in_cal))
+                        (utc_stamp(), d.isoformat(), t, pd[0], pd[1], pd[2], b['service'], pd[3], iph, uid, in_cal))
         with _cache_lock:
             _cache.pop(d, None)
     notify_booking(b, d, t, in_cal)
@@ -591,6 +595,9 @@ def morning():
                           (utc_stamp(datetime.now(timezone.utc) - timedelta(days=1)),)).fetchone()[0]
         lost = con.execute('SELECT date, time, service, name, phone FROM bookings WHERE in_calendar = 0 AND date >= ? '
                            'ORDER BY date, time', (today.isoformat(),)).fetchall()
+        # личные данные: стираем у заявок, что уже в календаре (старые записи) или чья дата прошла
+        con.execute('UPDATE bookings SET name = NULL, car = NULL, problem = NULL, phone = NULL '
+                    'WHERE name IS NOT NULL AND (in_calendar = 1 OR date < ?)', (today.isoformat(),))
         con.execute('DELETE FROM events WHERE day < ?', ((today - timedelta(days=EVENTS_KEEP_DAYS)).isoformat(),))
         yday = today - timedelta(days=1)
         stats = dict(con.execute('SELECT name, COUNT(*) FROM events WHERE day = ? GROUP BY name', (yday.isoformat(),)))

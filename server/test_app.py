@@ -131,6 +131,16 @@ assert MAIL[-1][1].startswith('⚠') and 'НЕ добавлена' in MAIL[-1][2
 assert call('GET', f'/api/slots?date={day}')[0] == 503
 DOWN.clear()
 
+# --- личные данные: у заявок в календаре в базе нет имени и телефона, у потерянных — есть ---
+with app.closing(app.db()) as con:
+    rows = con.execute('SELECT name, phone, car, problem, in_calendar FROM bookings').fetchall()
+assert any(r[4] == 1 for r in rows) and any(r[4] == 0 for r in rows), rows
+for name, phone, car, problem, in_cal in rows:
+    if in_cal:
+        assert name is None and car is None and problem is None and not phone.startswith('+7'), rows
+    else:
+        assert name and phone.startswith('+7'), rows
+
 # --- сетка дней: «выходной» на весь день попадает в занятые все часы ---
 off = datetime.now(app.TZ).date() + timedelta(days=5)
 CAL.append((app.day_bounds(off)[0], app.day_bounds(off)[1], 'Выходной'))
