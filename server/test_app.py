@@ -43,11 +43,13 @@ assert (s, e) == (start, start + app.SLOT) and title == 'Генератор, с�
 
 # --- проверка заявки ---
 now = datetime(2027, 1, 20, 12, 0, tzinfo=app.TZ)
-ok = {'name': 'Иван', 'phone': '8 (912) 345-67-89', 'service': 'Диагностика', 'date': '2027-01-20', 'time': '14:00', 'consent': True}
+ok = {'name': 'Иван', 'phone': '8 (912) 345-67-89', 'service': 'Диагностика', 'date': '2027-01-20', 'time': '14:00',
+      'problem': 'Не заводится', 'consent': True}
 bk, err = app.validate(ok, now)
 assert err == [] and bk['phone'] == '+79123456789', err
 cases = {'phone': {'phone': '+7 912 345 67 8'}, 'time': {'time': '12:00'}, 'date': {'date': '2027-01-19'},
-         'consent': {'consent': 'true'}, 'service': {'service': 'Хакинг'}, 'name': {'name': '  '}}
+         'consent': {'consent': 'true'}, 'service': {'service': 'Хакинг'}, 'name': {'name': '  '},
+         'problem': {'problem': ' \n '}}
 for field, patch in cases.items():
     assert app.validate({**ok, **patch}, now)[1] == [field], field
 assert app.validate({**ok, 'date': '2027-02-03'}, now)[1] == ['date']  # дальше двух недель
@@ -93,7 +95,7 @@ def call(method, path, body=None, origin=ORIGIN, ctype='application/json', ip='1
 
 day = (datetime.now(app.TZ) + timedelta(days=2)).date().isoformat()
 form = {'name': 'Иван', 'phone': '+7 (912) 345-67-89', 'car': '', 'service': 'Диагностика',
-        'date': day, 'time': '10:00', 'problem': '', 'consent': True}
+        'date': day, 'time': '10:00', 'problem': 'Не заводится', 'consent': True}
 
 code, body, h = call('GET', f'/api/slots?date={day}')
 assert (code, body, h['Access-Control-Allow-Origin']) == (200, {'busy': []}, ORIGIN)

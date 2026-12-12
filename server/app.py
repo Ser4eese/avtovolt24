@@ -396,7 +396,7 @@ def validate(data, now=None):
     b['phone'] = '+7' + digits
     b['car'] = clean(data.get('car'), 60)
     b['problem'] = clean(data.get('problem'), 1000, multiline=True)
-    err += [k for k in ('car', 'problem') if b[k] is None]
+    err += [k for k in ('car',) if b[k] is None] + ['problem'] * (not b['problem'])  # «что случилось» обязательно
     b['service'] = data.get('service')
     if b['service'] not in SERVICES:
         err.append('service')

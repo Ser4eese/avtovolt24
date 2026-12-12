@@ -539,9 +539,10 @@
         <p class="msg"><svg class="icon"><use href="#i-x"/></svg><span id="time-msg">Выберите время</span></p>
       </fieldset>
 
-      <div class="field">
-        <label class="label" for="comment">Что случилось</label>
-        <textarea class="input" id="comment" name="Комментарий" placeholder="Утром не заводится, на панели горит чек"></textarea>
+      <div class="field" id="f-comment">
+        <label class="label" for="comment">Что случилось <span class="req" aria-hidden="true">*</span></label>
+        <textarea class="input" id="comment" name="Комментарий" required placeholder="Утром не заводится, на панели горит чек" aria-describedby="comment-msg"></textarea>
+        <p class="msg" id="comment-msg"><svg class="icon"><use href="#i-x"/></svg>Опишите коротко, что с машиной</p>
       </div>
 
       <div class="field" id="f-consent">
@@ -666,6 +667,7 @@
   document.querySelectorAll('.symptom').forEach(btn => btn.addEventListener('click', () => {
     const t = btn.dataset.text;
     if (!comment.value.includes(t)) comment.value = comment.value ? `${comment.value.trim()}, ${t.toLowerCase()}` : t;
+    clearErr('f-comment');
     document.getElementById('booking').scrollIntoView();
     document.getElementById('name').focus({ preventScroll: true });
   }));
@@ -774,6 +776,7 @@
   const clearErr = id => setErr(id, false);
   ['name', 'phone'].forEach(id => document.getElementById(id).addEventListener('input', () => clearErr('f-' + id)));
   document.getElementById('consent').addEventListener('change', () => clearErr('f-consent'));
+  document.getElementById('comment').addEventListener('input', () => clearErr('f-comment'));
 
   function validate() {
     const bad = [
@@ -781,6 +784,7 @@
       setErr('f-phone', phoneDigits(form.elements['Телефон'].value).length !== 10) && 'phone',
       setErr('f-date', !form.querySelector('[name="Дата"]:checked')) && 'days',
       setErr('f-time', !form.querySelector('[name="Время"]:checked')) && 'slots',
+      setErr('f-comment', !form.elements['Комментарий'].value.trim()) && 'comment',
       setErr('f-consent', !document.getElementById('consent').checked) && 'consent',
     ].filter(Boolean);
     if (bad.length) {
