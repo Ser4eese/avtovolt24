@@ -47,7 +47,7 @@
       },
       "areaServed": { "@type": "City", "name": "Новокузнецк" },
       "hasMap": "https://2gis.ru/novokuznetsk/geo/70000001117369117",
-      "sameAs": ["https://2gis.ru/novokuznetsk/geo/70000001117369117"],
+      "sameAs": ["https://2gis.ru/novokuznetsk/geo/70000001117369117", "https://max.ru/u/f9LHodD0cOKDA5FxwcKwiQdON6rwBulzHUfPq"],
       "openingHoursSpecification": [{
         "@type": "OpeningHoursSpecification",
         "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
@@ -350,6 +350,7 @@
     }
     .callbar.is-shown { transform: none; visibility: visible; transition: transform .25s ease; }
     .callbar .btn { flex: 1; min-height: 50px; padding: 0 12px; }
+    .callbar .callbar-max { flex: 0 0 50px; padding: 0; }
   }
 </style>
 </head>
@@ -366,6 +367,7 @@
   <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 3 3 6v15l6-3 6 3 6-3V3l-6 3-6-3zM9 3v15M15 6v15"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.3A8.5 8.5 0 1 1 21 11.5z"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/></symbol>
 </svg>
@@ -648,6 +650,7 @@
     <div>
       <strong>Контакты</strong>
       <a class="contact" href="tel:+79331947710"><svg class="icon"><use href="#i-phone"/></svg><span>+7 (933) 194-77-10</span></a>
+      <a class="contact" href="https://max.ru/u/f9LHodD0cOKDA5FxwcKwiQdON6rwBulzHUfPq" target="_blank" rel="noopener"><svg class="icon"><use href="#i-chat"/></svg><span>Написать в MAX<small>Ответим в мессенджере</small></span></a>
       <a class="contact" href="https://2gis.ru/novokuznetsk/geo/70000001117369117" target="_blank" rel="noopener"><svg class="icon"><use href="#i-map"/></svg><span>Мы в 2ГИС<small>Отзывы и маршрут</small></span></a>
     </div>
   </div>
@@ -656,6 +659,7 @@
 
 <div class="callbar">
   <a href="tel:+79331947710" class="btn btn-primary"><svg class="icon"><use href="#i-phone"/></svg>Позвонить</a>
+  <a href="https://max.ru/u/f9LHodD0cOKDA5FxwcKwiQdON6rwBulzHUfPq" class="btn btn-ghost callbar-max" target="_blank" rel="noopener" aria-label="Написать в MAX" title="Написать в MAX"><svg class="icon"><use href="#i-chat"/></svg></a>
   <a href="#booking" class="btn btn-ghost">Записаться</a>
 </div>
 
