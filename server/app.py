@@ -38,7 +38,6 @@ HOURS = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00',
 SLOT = timedelta(minutes=60)   # длительность одной записи
 LEAD = timedelta(minutes=60)   # на сегодня: не раньше чем через час
 MAX_DAYS = 13                  # запись на ближайшие 14 дней (сегодня + 13), как на сайте
-SERVICES = {'Диагностика', 'Ремонт электрики', 'Генератор, стартер', 'Сигнализация', 'Прошивка, ключи', 'Другое'}
 PER_DAY_LIMIT = 2              # заявок в сутки с одного IP или номера
 MAX_BODY = 16 * 1024
 CACHE_TTL = 60                 # секунд держим занятые слоты дня, чтобы не дёргать календарь
@@ -288,7 +287,7 @@ def build_ics(uid, b, d):
     lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Avtovolt24//booking//RU', 'BEGIN:VEVENT',
              f'UID:{uid}', f'DTSTAMP:{ical_utc(datetime.now(timezone.utc))}',
              f'DTSTART;VALUE=DATE:{d:%Y%m%d}', f'DTEND;VALUE=DATE:{d + timedelta(days=1):%Y%m%d}', 'TRANSP:TRANSPARENT',
-             'SUMMARY:' + ical_escape(f"Перезвонить: {b['service']} — {b['name']}"),
+             'SUMMARY:' + ical_escape(f"Перезвонить: {b['name']}"),
              'DESCRIPTION:' + ical_escape(describe(b)),
              'END:VEVENT', 'END:VCALENDAR']
     return '\r\n'.join(fold(l) for l in lines) + '\r\n'
@@ -399,8 +398,8 @@ def send_mail(to, subject, text, html_body=None):
 
 def notify_booking(b, d, in_cal):
     when = f'{fmt_day(d)}, время согласовать по телефону'
-    subject = f"Новая заявка: {fmt_day(d)} — {b['service']}"
-    lines = [when, f"Услуга: {b['service']}", f"Имя: {b['name']}", f"Телефон: {b['phone']}"]
+    subject = f"Новая заявка: {fmt_day(d)} — {b['name']}"
+    lines = [when, f"Имя: {b['name']}", f"Телефон: {b['phone']}"]
     lines += [f"Авто: {b['car']}"] * bool(b['car']) + [f"Что случилось: {b['problem']}"] * bool(b['problem'])
     if not in_cal:
         subject = '⚠ ' + subject
@@ -408,7 +407,7 @@ def notify_booking(b, d, in_cal):
     p = b['phone']
     rows = [('Имя', b['name']), ('Телефон', (f'+7 ({p[2:5]}) {p[5:8]}-{p[8:10]}-{p[10:12]}', f'tel:{p}'))]
     rows += [('Авто', b['car'])] * bool(b['car']) + [('Что случилось', b['problem'])] * bool(b['problem'])
-    page = mail_html(b['service'], when, rows,
+    page = mail_html('Новая заявка', when, rows,
                      warn='' if in_cal else 'Календарь не ответил: заявки НЕТ в календаре. Перезвоните клиенту и внесите её вручную.',
                      button=('Позвонить клиенту', f"tel:{b['phone']}"))
     try:
@@ -537,10 +536,7 @@ def validate(data, now=None):
     b['phone'] = '+7' + digits
     b['car'] = clean(data.get('car'), 60)
     b['problem'] = clean(data.get('problem'), 1000, multiline=True)
-    err += [k for k in ('car',) if b[k] is None] + ['problem'] * (not b['problem'])  # «что случилось» обязательно
-    b['service'] = data.get('service')
-    if b['service'] not in SERVICES:
-        err.append('service')
+    err += [k for k in ('car',) if b[k] is None]
     d = parse_date(data.get('date'))
     if (not d or not now.date() <= d <= now.date() + timedelta(days=MAX_DAYS)
             or not any(slot_start(d, h) >= now + LEAD for h in HOURS)):
@@ -585,7 +581,7 @@ def book(data, ip):
         with con:
             con.execute('INSERT INTO bookings(created, date, time, name, phone, car, service, problem, ip, uid, in_calendar) '
                         'VALUES(?,?,?,?,?,?,?,?,?,?,?)',
-                        (utc_stamp(), d.isoformat(), '', pd[0], pd[1], pd[2], b['service'], pd[3], iph, uid, in_cal))
+                        (utc_stamp(), d.isoformat(), '', pd[0], pd[1], pd[2], '', pd[3], iph, uid, in_cal))
         with _cache_lock:
             _cache.pop(d, None)
     notify_booking(b, d, in_cal)

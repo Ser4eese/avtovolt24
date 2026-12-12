@@ -294,15 +294,10 @@
   .has-error > .msg { display: flex; }
 
   /* Чипы (радио) */
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip input, .day input { position: absolute; opacity: 0; pointer-events: none; }
-  .chip > span {
-    display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px;
-    border: 1.5px solid var(--line); cursor: pointer; font-weight: 500; font-size: 16px; user-select: none;
-  }
-  .chip > span:hover, .day > span:hover { border-color: var(--ink); }
-  .chip input:checked + span, .day input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .chip input:focus-visible + span, .day input:focus-visible + span { box-shadow: var(--focus); }
+  .day input { position: absolute; opacity: 0; pointer-events: none; }
+  .day > span:hover { border-color: var(--ink); }
+  .day input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .day input:focus-visible + span { box-shadow: var(--focus); }
 
   /* Лента дат */
   .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
@@ -392,9 +387,6 @@
     .hero-actions .btn { flex: 1 1 100%; }
     .sheet { padding: 0; border: 0; border-radius: 0; background: none; }
     .booking-aside .steps, .booking-aside > .btn { display: none; }
-    .chips { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; }
-    .chip { display: grid; }
-    .chip > span { width: 100%; justify-content: center; text-align: center; padding: 6px 10px; line-height: 1.25; }
     .day > span { padding: 8px 0 9px; }
     .steps { margin: 20px 0; }
     .field-row { grid-template-columns: 1fr; }
@@ -716,17 +708,6 @@
         <input class="input" type="text" id="car" name="Авто" placeholder="Lada Vesta 2019">
       </div>
 
-      <fieldset>
-        <legend>Что нужно сделать</legend>
-        <div class="chips">
-          <label class="chip"><input type="radio" name="Услуга" value="Диагностика" checked><span>Диагностика</span></label>
-          <label class="chip"><input type="radio" name="Услуга" value="Ремонт электрики"><span>Ремонт электрики</span></label>
-          <label class="chip"><input type="radio" name="Услуга" value="Генератор, стартер"><span>Генератор, стартер</span></label>
-          <label class="chip"><input type="radio" name="Услуга" value="Сигнализация"><span>Сигнализация</span></label>
-          <label class="chip"><input type="radio" name="Услуга" value="Прошивка, ключи"><span>Прошивка, ключи</span></label>
-          <label class="chip"><input type="radio" name="Услуга" value="Другое"><span>Другое</span></label>
-        </div>
-      </fieldset>
 
       <fieldset class="field" id="f-date">
         <legend>День <span class="req" aria-hidden="true">*</span></legend>
@@ -736,9 +717,8 @@
       </fieldset>
 
       <div class="field" id="f-comment">
-        <label class="label" for="comment">Что случилось <span class="req" aria-hidden="true">*</span></label>
-        <textarea class="input" id="comment" name="Комментарий" required placeholder="Утром не заводится, на панели горит чек" aria-describedby="comment-msg"></textarea>
-        <p class="msg" role="alert" id="comment-msg"><svg class="icon"><use href="#i-x"/></svg>Опишите коротко, что с машиной</p>
+        <label class="label" for="comment">Что случилось</label>
+        <textarea class="input" id="comment" name="Комментарий" placeholder="Утром не заводится, на панели горит чек"></textarea>
       </div>
 
       <div class="field" id="f-consent">
@@ -856,10 +836,9 @@
   // Симптом → в комментарий
   const comment = document.getElementById('comment');
   document.querySelectorAll('.symptom, .svc-book').forEach(btn => btn.addEventListener('click', () => {
-    const t = btn.dataset.text;
-    if (btn.dataset.service) form.querySelector(`[name="Услуга"][value="${btn.dataset.service}"]`).checked = true;
-    if (t && !comment.value.includes(t)) comment.value = comment.value ? `${comment.value.trim()}, ${t.toLowerCase()}` : t;
-    clearErr('f-comment');
+    [btn.dataset.service, btn.dataset.text].filter(Boolean).forEach(t => {
+      if (!comment.value.includes(t)) comment.value = comment.value ? `${comment.value.trim()}, ${t.toLowerCase()}` : t;
+    });
     document.getElementById('booking').scrollIntoView();
     document.getElementById('name').focus({ preventScroll: true });
   }));
@@ -1013,14 +992,12 @@
   const clearErr = id => setErr(id, false);
   ['name', 'phone'].forEach(id => document.getElementById(id).addEventListener('input', () => clearErr('f-' + id)));
   document.getElementById('consent').addEventListener('change', () => clearErr('f-consent'));
-  document.getElementById('comment').addEventListener('input', () => clearErr('f-comment'));
 
   function validate() {
     const bad = [
       setErr('f-name', !form.elements['Имя'].value.trim()) && 'name',
       setErr('f-phone', !/^[3-9]\d{9}$/.test(phoneDigits(form.elements['Телефон'].value))) && 'phone',
       setErr('f-date', !form.querySelector('[name="Дата"]:checked')) && 'days',
-      setErr('f-comment', !form.elements['Комментарий'].value.trim()) && 'comment',
       setErr('f-consent', !document.getElementById('consent').checked) && 'consent',
     ].filter(Boolean);
     if (bad.length) {
@@ -1047,7 +1024,7 @@
         method: 'POST', signal: AbortSignal.timeout(25000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: val('Имя'), phone: val('Телефон'), car: val('Авто'), service: val('Услуга'),
+          name: val('Имя'), phone: val('Телефон'), car: val('Авто'),
           date: val('Дата'), problem: val('Комментарий'),
           consent: document.getElementById('consent').checked, website: val('_gotcha'),
         }),

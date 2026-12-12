@@ -40,7 +40,7 @@ assert all(len(line.encode()) <= 75 for line in ics.split('\r\n'))
 assert 'DTSTART;VALUE=DATE:20270120' in ics and 'DTEND;VALUE=DATE:20270121' in ics
 assert app.parse_events(ics) == []  # «свободен»: заявка не закрывает день для других
 (s, e, title), = app.parse_events(ics.replace('TRANSP:TRANSPARENT\r\n', ''))
-assert (s, e) == app.day_bounds(date(2027, 1, 20)) and title == 'Перезвонить: Генератор, стартер — Иван; «Петров», \\x'
+assert (s, e) == app.day_bounds(date(2027, 1, 20)) and title == 'Перезвонить: Иван; «Петров», \\x'
 
 # --- проверка заявки ---
 now = datetime(2027, 1, 20, 12, 0, tzinfo=app.TZ)
@@ -49,12 +49,13 @@ ok = {'name': 'Иван', 'phone': '8 (912) 345-67-89', 'service': 'Диагно
 bk, err = app.validate(ok, now)
 assert err == [] and bk['phone'] == '+79123456789', err
 cases = {'phone': {'phone': '+7 912 345 67 8'}, 'date': {'date': '2027-01-19'},
-         'consent': {'consent': 'true'}, 'service': {'service': 'Хакинг'}, 'name': {'name': '  '},
-         'problem': {'problem': ' \n '}}
+         'consent': {'consent': 'true'}, 'name': {'name': '  '},
+         }
 for field, patch in cases.items():
     assert app.validate({**ok, **patch}, now)[1] == [field], field
 assert app.validate({**ok, 'date': '2027-02-03'}, now)[1] == ['date']  # дальше двух недель
 assert app.validate({**ok, 'date': '2027-02-02'}, now)[1] == []
+assert app.validate({**ok, 'problem': ''}, now)[1] == []  # «что случилось» необязательно
 assert app.validate(ok, now.replace(hour=19, minute=30))[1] == ['date']  # сегодня рабочий день уже кончился
 
 # --- находки ревью безопасности ---
@@ -86,7 +87,7 @@ def fake_events(start, end):
 
 app.calendar_events = fake_events
 CREATED = []
-app.calendar_create = lambda uid, b, d: CREATED.append((d, b['service']))
+app.calendar_create = lambda uid, b, d: CREATED.append((d, b['name']))
 HTML = []
 app.send_mail = lambda to, subj, text, html_body=None: (MAIL.append((to, subj, text)), HTML.append(html_body))
 tmp = tempfile.mkdtemp()
