@@ -139,29 +139,32 @@
   .stars { color: #F5A400; letter-spacing: 1px; }
 
   /* Отзывы */
-  .rev-top { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-top: 28px; }
-  .rev-feature { background: var(--hero); color: #fff; border-radius: 18px; padding: 36px 40px; display: flex; flex-direction: column; gap: 24px; }
-  .rev-feature blockquote { font-size: clamp(21px, 2.4vw, 28px); line-height: 1.35; font-weight: 600; letter-spacing: -.01em; max-width: 34ch; }
-  .rev-feature figcaption { margin-top: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; font-size: 16px; color: #E8C9CF; }
-  .rev-feature figcaption b { color: #fff; }
-  .rev-feature .stars { color: var(--gold); letter-spacing: 2px; }
-  .rev-score { border: 1px solid var(--line); border-radius: 18px; padding: 28px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
-  .rev-num { font-size: 72px; line-height: 1; font-weight: 800; letter-spacing: -.03em; color: var(--ink); }
-  .rev-score .stars { color: var(--gold); font-size: 22px; letter-spacing: 3px; }
-  .rev-count { color: var(--muted); font-size: 15px; margin-bottom: 14px; }
-  .rev-score .btn { align-self: flex-start; }
-  .cases { columns: 3 280px; column-gap: 16px; margin-top: 16px; }
-  .case { break-inside: avoid; margin: 0 0 16px; background: var(--surface); border-radius: 14px; padding: 22px 24px; display: flex; flex-direction: column; gap: 10px; }
-  .case-title { font-weight: 800; font-size: 18px; line-height: 1.25; color: var(--accent); }
-  .case blockquote { font-size: 16px; line-height: 1.5; color: var(--ink); }
-  .case figcaption { font-size: 14px; color: var(--muted); }
-  .case figcaption b { color: var(--ink); font-weight: 600; }
-  @media (max-width: 860px) { .rev-top { grid-template-columns: 1fr; } .rev-score { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 4px 16px; padding: 22px 24px; } .rev-count { width: 100%; margin: 0; } .rev-num { font-size: 56px; } }
+  .rv-board { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin-top: 24px; padding: 14px 18px; background: #EFE5DA; border-radius: 16px; color: var(--ink); text-decoration: none; }
+  .rv-board-name { font-size: 22px; font-weight: 800; }
+  .rv-board-score { display: inline-flex; align-items: center; gap: 8px; background: var(--surface); padding: 6px 14px; border-radius: 999px; }
+  .rv-board-score b { font-size: 22px; font-weight: 800; }
+  .rv-board-count { color: var(--muted); font-size: 15px; }
+  .rv-board:hover .rv-board-count { text-decoration: underline; text-underline-offset: 3px; }
+  .rv-list { columns: 3 300px; column-gap: 16px; margin-top: 16px; }
+  .rv { break-inside: avoid; margin: 0 0 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .rv-head { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+  .rv-ava { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 18px; background: var(--accent); }
+  .rv-ava[data-c="1"] { background: #C98A12; } .rv-ava[data-c="2"] { background: #2F5D50; } .rv-ava[data-c="3"] { background: #3C4A63; }
+  .rv-who { display: flex; flex-direction: column; min-width: 0; }
+  .rv-who b { font-size: 17px; }
+  .rv-who time { font-size: 14px; color: var(--muted); }
+  .rv-src { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .rv-src .stars { font-size: 17px; }
+  .rv-src a { font-size: 13px; color: var(--muted); text-underline-offset: 3px; }
+  .rv-tag { margin-top: 14px; font-size: 15px; color: var(--muted); }
+  .rv-tag::before { content: "•"; margin-right: 6px; }
+  .rv-text { margin-top: 8px; font-size: 16px; line-height: 1.5; }
   @media (max-width: 700px) {
-    .rev-feature { padding: 24px; border-radius: 16px; }
-    .cases { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 16px; gap: 12px; margin: 16px -16px 0; padding: 0 16px 6px; scrollbar-width: none; }
-    .cases::-webkit-scrollbar { display: none; }
-    .case { flex: 0 0 82%; scroll-snap-align: start; margin: 0; }
+    .rv-list { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 16px; gap: 12px; margin: 16px -16px 0; padding: 0 16px 6px; scrollbar-width: none; }
+    .rv-list::-webkit-scrollbar { display: none; }
+    .rv { flex: 0 0 86%; scroll-snap-align: start; margin: 0; padding: 18px; }
+    .rv-head { grid-template-columns: auto 1fr; }
+    .rv-src { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
   }
 
   .btn {
@@ -184,10 +187,12 @@
   .slides::-webkit-scrollbar { display: none; }
   .slides img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; }
   .slides:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-  .dots { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 4px; }
-  .dots button { width: 28px; height: 28px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center; }
-  .dots button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.55); transition: width .2s, background .2s; }
-  .dots button[aria-current="true"]::before { width: 22px; border-radius: 4px; background: #fff; }
+  .slide-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; border: 0; display: grid; place-items: center;
+    background: rgba(20, 10, 14, .55); backdrop-filter: blur(4px); color: #fff; cursor: pointer; transition: background .15s; }
+  .slide-nav:hover { background: rgba(20, 10, 14, .8); }
+  .slide-nav:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .slide-nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .slide-nav.prev { left: 12px; } .slide-nav.next { right: 12px; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .spinner { animation-duration: 1.6s; }
@@ -469,12 +474,8 @@
         <img src="photos/work-3.jpg" alt="Рабочее место автоэлектрика с инструментом" width="1000" height="674" loading="lazy">
         <img src="photos/work-4.jpg" alt="Фары после ремонта, вечер" width="1000" height="1257" loading="lazy">
       </div>
-      <div class="dots">
-        <button type="button" aria-label="Фото 1" aria-current="true"></button>
-        <button type="button" aria-label="Фото 2"></button>
-        <button type="button" aria-label="Фото 3"></button>
-        <button type="button" aria-label="Фото 4"></button>
-      </div>
+      <button type="button" class="slide-nav prev" aria-label="Предыдущее фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="slide-nav next" aria-label="Следующее фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
   </div>
 </section>
@@ -538,50 +539,76 @@
 
 <section class="block" aria-labelledby="rev-title">
   <div class="wrap">
-    <h2 id="rev-title">Что говорят клиенты</h2>
-    <div class="rev-top">
-      <figure class="rev-feature">
-        <blockquote>«Многие, кто не смог решить вопрос в городе, направляли в Новосибирск. Юрий нашёл проблему, устранил и рассказал, из-за чего могла произойти поломка»</blockquote>
-        <figcaption><span class="stars" aria-label="5 из 5">★★★★★</span><span><b>Богдан Р.</b>, декабрь 2026</span></figcaption>
-      </figure>
-      <div class="rev-score">
-        <p class="rev-num">5,0</p>
-        <p><span class="stars" aria-hidden="true">★★★★★</span></p>
-        <p class="rev-count">Средняя оценка в 2ГИС: 6&nbsp;оценок, 7&nbsp;отзывов</p>
-        <a class="btn btn-ghost" href="https://2gis.ru/novokuznetsk/firm/70000001117369117/tab/reviews" target="_blank" rel="noopener">Читать все отзывы в 2ГИС</a>
-      </div>
-    </div>
-    <div class="cases">
-      <figure class="case">
-        <p class="case-title">Помпа на Volkswagen Touareg</p>
-        <blockquote>«Поменял дополнительную помпу быстро, минут за 20. Буду подсказывать друзьям, куда обращаться»</blockquote>
-        <figcaption><b>Михаил С.</b>, декабрь 2026</figcaption>
-      </figure>
-      <figure class="case">
-        <p class="case-title">«Гирлянда» на приборной панели</p>
-        <blockquote>«Быстро нашёл причину, всё рассказал, показал и устранил»</blockquote>
-        <figcaption><b>Сергей К.</b>, октябрь 2026</figcaption>
-      </figure>
-      <figure class="case">
-        <p class="case-title">Не работали габариты</p>
-        <blockquote>«Был у двух мастеров, они не нашли короткое и предлагали прокинуть провода заново, а я хотел по штату. Здесь нашли неисправность и исправили»</blockquote>
-        <figcaption><b>Расим Н.</b>, октябрь 2026</figcaption>
-      </figure>
-      <figure class="case">
-        <p class="case-title">Динамики и сабвуфер</p>
-        <blockquote>«Заводская музыка не устраивала. Обратился по рекомендации друзей, сделали качественно и громко»</blockquote>
-        <figcaption><b>Роман К.</b>, октябрь 2026</figcaption>
-      </figure>
-      <figure class="case">
-        <p class="case-title">Бесключевой доступ на Toyota Prius</p>
-        <blockquote>«Оперативно диагностировал неисправность, цена более чем приемлемая»</blockquote>
-        <figcaption><b>Александр М.</b>, октябрь 2026</figcaption>
-      </figure>
-      <figure class="case">
-        <p class="case-title">Стеклоподъёмник</p>
-        <blockquote>«Стекло не поднималось, теперь всё работает. Три шкуры не содрал»</blockquote>
-        <figcaption><b>Максим Т.</b>, сентябрь 2026</figcaption>
-      </figure>
+    <h2 id="rev-title">Отзывы о нас</h2>
+    <a class="rv-board" href="https://2gis.ru/novokuznetsk/firm/70000001117369117/tab/reviews" target="_blank" rel="noopener">
+      <img src="icons/2gis.svg" alt="" width="28" height="28"><span class="rv-board-name">2ГИС</span>
+      <span class="rv-board-score"><b>5,0</b><span class="stars" aria-hidden="true">★★★★★</span></span>
+      <span class="rv-board-count">6 оценок, 7 отзывов</span>
+    </a>
+    <div class="rv-list">
+      <article class="rv">
+        <div class="rv-head">
+          <span class="rv-ava" data-c="0" aria-hidden="true">Б</span>
+          <div class="rv-who"><b>Богдан Р.</b><time>12 декабря 2026</time></div>
+          <div class="rv-src"><span class="stars" aria-label="5 из 5">★★★★★</span><a href="https://2gis.ru/novokuznetsk/firm/70000001117369117/tab/reviews" target="_blank" rel="noopener">Отзыв с 2gis.ru</a></div>
+        </div>
+        <p class="rv-tag">Сложный ремонт</p>
+        <p class="rv-text">Многие, кто не смог решить вопрос в городе, направляли в Новосибирск. Юрий нашёл проблему, устранил и рассказал, из-за чего могла произойти поломка. Обратимся ещё раз, если что-то случится</p>
+      </article>
+      <article class="rv">
+        <div class="rv-head">
+          <span class="rv-ava" data-c="1" aria-hidden="true">М</span>
+          <div class="rv-who"><b>Михаил С.</b><time>12 декабря 2026</time></div>
+          <div class="rv-src"><span class="stars" aria-label="5 из 5">★★★★★</span><a href="https://2gis.ru/novokuznetsk/firm/70000001117369117/tab/reviews" target="_blank" rel="noopener">Отзыв с 2gis.ru</a></div>
+        </div>
+        <p class="rv-tag">Помпа на Volkswagen Touareg</p>
+        <p class="rv-text">Отличный мастер. Поменял дополнительную помпу быстро, минут за 20, остался всем доволен. Буду подсказывать друзьям, куда обращаться</p>
+      </article>
+      <article class="rv">
+        <div class="rv-head">
+          <span class="rv-ava" data-c="2" aria-hidden="true">С</span>
+          <div class="rv-who"><b>Сергей К.</b><time>19 октября 2026</time></div>
+          <div class="rv-src"><span class="stars" aria-label="5 из 5">★★★★★</span><a href="https://2gis.ru/novokuznetsk/firm/70000001117369117/tab/reviews" target="_blank" rel="noopener">Отзыв с 2gis.ru</a></div>
+        </div>
+        <p class="rv-tag">«Гирлянда» на приборной панели</p>
+        <p class="rv-text">Отличный специалист, быстро нашёл причину «гирлянды» на приборной панели, всё рассказал, показал и устранил. Если будут проблемы по электрике, то только сюда</p>
+      </article>
+      <article class="rv">
+        <div class="rv-head">
+          <span class="rv-ava" data-c="3" aria-hidden="true">Р</span>
+          <div class="rv-who"><b>Роман К.</b><time>18 октября 2026</time></div>
+          <div class="rv-src"><span class="stars" aria-label="5 из 5">★★★★★</span><a href="https://2gis.ru/novokuznetsk/firm/70000001117369117/tab/reviews" target="_blank" rel="noopener">Отзыв с 2gis.ru</a></div>
+        </div>
+        <p class="rv-tag">Динамики и сабвуфер</p>
+        <p class="rv-text">Хотел установить динамики и сабвуферы, заводская музыка не устраивала. По рекомендации друзей обратился сюда, сделали всё качественно и громко</p>
+      </article>
+      <article class="rv">
+        <div class="rv-head">
+          <span class="rv-ava" data-c="0" aria-hidden="true">Р</span>
+          <div class="rv-who"><b>Расим Н.</b><time>13 октября 2026</time></div>
+          <div class="rv-src"><span class="stars" aria-label="5 из 5">★★★★★</span><a href="https://2gis.ru/novokuznetsk/firm/70000001117369117/tab/reviews" target="_blank" rel="noopener">Отзыв с 2gis.ru</a></div>
+        </div>
+        <p class="rv-tag">Не работали габариты</p>
+        <p class="rv-text">Был у двух мастеров, они не могли найти короткое и предлагали прокинуть провода заново, а я хотел по штату. Здесь мастер нашёл неисправность и исправил</p>
+      </article>
+      <article class="rv">
+        <div class="rv-head">
+          <span class="rv-ava" data-c="1" aria-hidden="true">А</span>
+          <div class="rv-who"><b>Александр М.</b><time>октябрь 2026</time></div>
+          <div class="rv-src"><span class="stars" aria-label="5 из 5">★★★★★</span><a href="https://2gis.ru/novokuznetsk/firm/70000001117369117/tab/reviews" target="_blank" rel="noopener">Отзыв с 2gis.ru</a></div>
+        </div>
+        <p class="rv-tag">Бесключевой доступ на Toyota Prius</p>
+        <p class="rv-text">Оперативно диагностировал неисправность и локализовал, цена более чем приемлемая, специалист отзывчивый. Рекомендую</p>
+      </article>
+      <article class="rv">
+        <div class="rv-head">
+          <span class="rv-ava" data-c="2" aria-hidden="true">М</span>
+          <div class="rv-who"><b>Максим Т.</b><time>22 сентября 2026</time></div>
+          <div class="rv-src"><span class="stars" aria-label="5 из 5">★★★★★</span><a href="https://2gis.ru/novokuznetsk/firm/70000001117369117/tab/reviews" target="_blank" rel="noopener">Отзыв с 2gis.ru</a></div>
+        </div>
+        <p class="rv-tag">Стеклоподъёмник</p>
+        <p class="rv-text">Грамотно, профессионально разобрался с электростеклоподъёмником: стекло не поднималось, теперь всё работает. Три шкуры не содрал</p>
+      </article>
     </div>
   </div>
 </section>
@@ -930,19 +957,21 @@
     document.getElementById('ics').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
   }
 
-  // Фото в первом экране: свайп, точки, тихая автопрокрутка
+  // Фото в первом экране: сами листаются, стрелки и свайп; после ручного листания автопрокрутка продолжается через 8 с
   (() => {
-    const box = document.querySelector('.slides'), dots = [...document.querySelectorAll('.dots button')];
+    const box = document.querySelector('.slides');
     if (!box) return;
-    const go = i => box.scrollTo({ left: i * box.clientWidth });
+    const n = box.children.length;
     const cur = () => Math.round(box.scrollLeft / box.clientWidth);
-    dots.forEach((d, i) => d.addEventListener('click', () => { stop(); go(i); }));
-    box.addEventListener('scroll', () => dots.forEach((d, i) => d.setAttribute('aria-current', i === cur())), { passive: true });
-    let timer = null;
-    const stop = () => { clearInterval(timer); timer = null; };
-    ['pointerdown', 'wheel', 'keydown', 'focusin'].forEach(e => box.addEventListener(e, stop, { passive: true }));
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-      timer = setInterval(() => { if (!document.hidden) go((cur() + 1) % dots.length); }, 5000);
+    const go = i => box.scrollTo({ left: ((i + n) % n) * box.clientWidth });
+    const auto = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer;
+    const start = (delay = 5000) => { clearTimeout(timer); if (auto) timer = setTimeout(() => { if (!document.hidden) go(cur() + 1); start(); }, delay); };
+    const pause = () => start(8000);
+    document.querySelector('.slide-nav.prev').addEventListener('click', () => { go(cur() - 1); pause(); });
+    document.querySelector('.slide-nav.next').addEventListener('click', () => { go(cur() + 1); pause(); });
+    ['pointerdown', 'wheel', 'keydown'].forEach(e => box.addEventListener(e, pause, { passive: true }));
+    start();
   })();
 
   // Валидация и отправка
