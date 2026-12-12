@@ -424,9 +424,7 @@
   }
   .symptom .icon { color: var(--accent); }
   .symptom:hover { border-color: var(--ink); }
-  .svc-cols { display: grid; gap: 40px; margin-top: 24px; }
-  .svc-head { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); padding-bottom: 10px; border-bottom: 2px solid var(--ink); }
-  .tiles { list-style: none; display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; }
+  .tiles { list-style: none; margin-top: 24px; border-top: 2px solid var(--ink); display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; }
   .tiles li { border-bottom: 1px solid var(--line); }
   .tile { width: 100%; display: grid; grid-template-columns: 40px 1fr auto; grid-template-areas: "i t g" "i d g"; column-gap: 16px; align-items: center;
     padding: 14px 4px; background: none; border: 0; font: inherit; color: var(--ink); text-align: left; cursor: pointer; transition: background-color .15s ease; }
@@ -438,7 +436,7 @@
   .tile:hover .t-go { opacity: 1; transform: translateX(3px); }
   .tile:active { background: #EADDCF; }
   .tile:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
-  @media (max-width: 860px) { .svc-cols { gap: 28px; } .tiles { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) { .tiles { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { .tile, .t-go { transition: none; } }
   @media (max-width: 600px) {
     .symptoms { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -769,8 +767,7 @@
 <section class="block" aria-labelledby="srv-title">
   <div class="wrap">
     <h2 id="srv-title">Услуги</h2>
-    <div class="svc-cols">
-      <div class="svc-col"><h3 class="svc-head">СТО</h3><ul class="tiles">
+    <ul class="tiles">
         <li><button type="button" class="tile" data-text="Ремонт ДВС" data-ev="svc_engine"><img src="icons/services/engine.svg?v=2" alt="" width="40" height="40"><span class="t-title">ДВС</span><span class="t-desc">ремонт, замена, регулировка, обслуживание</span><span class="t-go" aria-hidden="true">→</span></button></li>
         <li><button type="button" class="tile" data-text="Ремонт трансмиссии" data-ev="svc_transmission"><img src="icons/services/transmission.svg?v=2" alt="" width="40" height="40"><span class="t-title">Трансмиссия</span><span class="t-desc">все виды КПП, редукторы, ремонт, замена</span><span class="t-go" aria-hidden="true">→</span></button></li>
         <li><button type="button" class="tile" data-text="Ремонт ходовой части" data-ev="svc_suspension"><img src="icons/services/suspension.svg?v=2" alt="" width="40" height="40"><span class="t-title">Ходовая часть</span><span class="t-desc">сайлентблоки, рычаги, шаровые</span><span class="t-go" aria-hidden="true">→</span></button></li>
@@ -781,14 +778,9 @@
         <li><button type="button" class="tile" data-text="Ремонт системы охлаждения" data-ev="svc_cooling"><img src="icons/services/cooling.svg?v=2" alt="" width="40" height="40"><span class="t-title">Система охлаждения</span><span class="t-desc">промывка, замена радиаторов, проверка, ремонт</span><span class="t-go" aria-hidden="true">→</span></button></li>
         <li><button type="button" class="tile" data-text="Ремонт тормозной системы" data-ev="svc_brakes"><img src="icons/services/brakes.svg?v=2" alt="" width="40" height="40"><span class="t-title">Тормозная система</span><span class="t-desc">колодки, шланги, прокачка, адаптация</span><span class="t-go" aria-hidden="true">→</span></button></li>
         <li><button type="button" class="tile" data-text="Ремонт выхлопной системы" data-ev="svc_exhaust"><img src="icons/services/exhaust.svg?v=2" alt="" width="40" height="40"><span class="t-title">Выхлоп</span><span class="t-desc">ремонт, замена и изготовление</span><span class="t-go" aria-hidden="true">→</span></button></li>
-      </ul></div>
-      <div class="svc-col"><h3 class="svc-head">Автоэлектрика</h3><ul class="tiles">
-        <li><button type="button" class="tile" data-text="Диагностика" data-ev="svc_diag"><img src="icons/services/diagnostics.svg?v=2" alt="" width="40" height="40"><span class="t-title">Диагностика</span><span class="t-desc">сканер, поиск причины</span><span class="t-go" aria-hidden="true">→</span></button></li>
-        <li><button type="button" class="tile" data-text="Автоэлектрика" data-ev="svc_electrics"><img src="icons/services/electrics.svg?v=2" alt="" width="40" height="40"><span class="t-title">Проводка и генератор</span><span class="t-desc">стартер, замыкания, утечки</span><span class="t-go" aria-hidden="true">→</span></button></li>
-        <li><button type="button" class="tile" data-text="Свет, сигнализации, ключи" data-ev="svc_keys"><img src="icons/services/keys.svg?v=2" alt="" width="40" height="40"><span class="t-title">Свет, сигнализации, ключи</span><span class="t-desc">установка, прошивка</span><span class="t-go" aria-hidden="true">→</span></button></li>
-        <li><button type="button" class="tile" data-text="Машина не на ходу, нужен выезд" data-ev="svc_mobile"><img src="icons/services/mobile.svg?v=2" alt="" width="40" height="40"><span class="t-title">Выезд к машине</span><span class="t-desc">если машина не на ходу</span><span class="t-go" aria-hidden="true">→</span></button></li>
-      </ul></div>
-    </div>
+        <li><button type="button" class="tile" data-text="Диагностика и автоэлектрика" data-ev="svc_diag"><img src="icons/services/diagnostics.svg?v=2" alt="" width="40" height="40"><span class="t-title">Диагностика и автоэлектрика</span><span class="t-desc">сканер, проводка, стартер, генератор, утечки тока</span><span class="t-go" aria-hidden="true">→</span></button></li>
+        <li><button type="button" class="tile" data-text="Установка доп. оборудования" data-ev="svc_install"><img src="icons/services/keys.svg?v=2" alt="" width="40" height="40"><span class="t-title">Установка доп. оборудования</span><span class="t-desc">сигнализации, автозапуск, камеры, парктроники, свет, автозвук</span><span class="t-go" aria-hidden="true">→</span></button></li>
+    </ul>
   </div>
 </section>
 
