@@ -55,6 +55,23 @@ for field, patch in cases.items():
 assert app.validate({**ok, 'date': '2027-02-03'}, now)[1] == ['date']  # дальше двух недель
 assert app.validate({**ok, 'date': '2027-02-02'}, now)[1] == []
 
+# --- находки ревью безопасности ---
+assert app.validate({**ok, 'phone': '+7 (012) 345-67-89'}, now)[1] == ['phone']  # код не с 0
+assert app.validate({**ok, 'phone': '+7 ٩١٢ ٣٤٥ ٦٧ ٨٩'}, now)[1] == ['phone']  # не-ASCII цифры
+bk2, _ = app.validate({**ok, 'name': 'x\u2028STATUS:CANCELLED\x85'}, now)
+assert '\u2028' not in bk2['name'] and '\x85' not in bk2['name']
+assert len(app.parse_events('BEGIN:VEVENT\nDTSTART:20270120T070000Z\nDTEND:20270120T080000Z\n'
+                            'SUMMARY:a\u2028STATUS:CANCELLED\nEND:VEVENT')) == 1
+_old_dav = app.dav
+_old_cfg = dict(app.CFG); app.CFG.setdefault('CALDAV_URL', 'http://x/')
+app.dav = lambda *a, **k: 'not xml'
+try:
+    app.calendar_events(now, now + timedelta(days=1)); raise AssertionError('ParseError не пойман')
+except app.CalendarError:
+    pass
+app.dav = _old_dav; app.CFG.clear(); app.CFG.update(_old_cfg)
+assert all(app.event_allowed('9.9.9.9') for _ in range(app.EVENTS_PER_IP)) and not app.event_allowed('9.9.9.9')
+
 # --- HTTP целиком: календарь и почта подменены ---
 CAL, MAIL, DOWN = [], [], []
 

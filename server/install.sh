@@ -64,7 +64,8 @@ CapabilityBoundingSet=
 SystemCallArchitectures=native
 SystemCallFilter=@system-service
 SystemCallFilter=~@privileged @resources
-MemoryMax=200M'
+MemoryMax=200M
+TasksMax=64'
 
 cat > /etc/systemd/system/avtovolt.service <<EOF
 [Unit]

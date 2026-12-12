@@ -11,6 +11,7 @@
 import base64
 import hashlib
 import html
+import ipaddress
 import json
 import os
 import re
@@ -112,7 +113,7 @@ def dav(method, url, body=None, headers=None, depth=None):
         h.setdefault('Content-Type', 'application/xml; charset=utf-8')
     req = urllib.request.Request(url, data=body, method=method, headers=h)
     try:
-        with urllib.request.urlopen(req, timeout=15) as r:
+        with urllib.request.urlopen(req, timeout=10) as r:
             return r.read()
     except urllib.error.HTTPError as e:
         raise CalendarError(f'{method} -> HTTP {e.code}') from None
@@ -134,7 +135,11 @@ def calendar_events(start, end):
     s, e = ical_utc(start), ical_utc(end)
     body = dav('REPORT', CFG['CALDAV_URL'], REPORT_XML.format(s=s, e=e), depth=1)
     events = []
-    for node in ET.fromstring(body).iter('{urn:ietf:params:xml:ns:caldav}calendar-data'):
+    try:
+        nodes = list(ET.fromstring(body).iter('{urn:ietf:params:xml:ns:caldav}calendar-data'))
+    except ET.ParseError as e:
+        raise CalendarError(f'ответ не XML: {e}') from None
+    for node in nodes:
         events += parse_events(node.text or '')
     # ponytail: повторяющиеся события разворачивает сервер (<C:expand>); если он этого не сделает,
     # повтор займёт только свой первый день. Разбирать RRULE самим, если такое всплывёт.
@@ -186,7 +191,7 @@ def finish_event(p):
 
 def parse_events(ics):
     events, stack, cur = [], [], None
-    for line in re.sub(r'\r?\n[ \t]', '', ics).splitlines():
+    for line in re.sub(r'\r?\n[ \t]', '', ics).replace('\r', '').split('\n'):
         name, _, value = line.partition(':')
         key, _, params = name.partition(';')
         key = key.upper()
@@ -438,6 +443,24 @@ MAX_EVENTS_PER_DAY = 50_000  # чтобы флуд не раздул базу
 EVENTS_KEEP_DAYS = 90
 
 
+EVENTS_PER_IP = 300  # один живой посетитель даёт ~15 событий
+_ev = {'day': None, 'total': 0, 'ip': {}}
+_ev_lock = threading.Lock()
+
+
+def event_allowed(ip):
+    """Флуд с одного адреса не забивает дневной лимит. ponytail: счётчики в памяти, после рестарта с нуля."""
+    day = datetime.now(TZ).date()
+    with _ev_lock:
+        if _ev['day'] != day:
+            _ev.update(day=day, ip={})
+        n = _ev['ip'].get(ip, 0)
+        if n >= EVENTS_PER_IP:
+            return False
+        _ev['ip'][ip] = n + 1
+        return True
+
+
 def track(name, visit=None):
     day = datetime.now(TZ).date().isoformat()
     with closing(db()) as con, con:
@@ -463,7 +486,7 @@ def funnel(stats, day):
 
 # ---------- заявка ----------
 
-CTRL = re.compile(r'[\x00-\x08\x0b-\x1f\x7f]')
+CTRL = re.compile(r'[\x00-\x08\x0b-\x1f\x7f\x85\u2028\u2029]')
 
 
 def clean(v, maxlen, multiline=False):
@@ -485,12 +508,12 @@ def validate(data, now=None):
     if not b['name']:
         err.append('name')
     phone = data.get('phone') if isinstance(data.get('phone'), str) else ''
-    digits = re.sub(r'\D', '', phone)
+    digits = re.sub(r'\D', '', phone, flags=re.ASCII)
     if phone.strip().startswith('+'):
         digits = digits[1:] if digits.startswith('7') else ''  # только российские номера
     elif len(digits) == 11 and digits[0] in '78':
         digits = digits[1:]
-    if len(digits) != 10:
+    if len(digits) != 10 or digits[0] not in '3456789':
         err.append('phone')
     b['phone'] = '+7' + digits
     b['car'] = clean(data.get('car'), 60)
@@ -584,6 +607,22 @@ class Handler(BaseHTTPRequestHandler):
                                  ('Access-Control-Allow-Headers', 'Content-Type'), ('Access-Control-Max-Age', '600')])
 
     def do_GET(self):
+        self.guarded(self.get)
+
+    def do_POST(self):
+        self.guarded(self.post)
+
+    def guarded(self, fn):
+        try:
+            fn()
+        except Exception as e:  # noqa: BLE001 — последний рубеж: логируем тип, клиенту общий ответ
+            log(f'ошибка обработчика: {type(e).__name__}: {e}')
+            try:
+                self.reply(500, {'error': 'server'})
+            except OSError:
+                pass
+
+    def get(self):
         u = urllib.parse.urlsplit(self.path)
         if u.path == '/api/health':
             return self.reply(200, {'ok': True})
@@ -607,7 +646,7 @@ class Handler(BaseHTTPRequestHandler):
             log(f'календарь: {e}')
             self.reply(503, {'error': 'calendar'})
 
-    def do_POST(self):
+    def post(self):
         path = urllib.parse.urlsplit(self.path).path
         if path not in ('/api/booking', '/api/event'):
             return self.reply(404, {'error': 'not_found'})
@@ -635,10 +674,19 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(400, {'error': 'event'})
             if name == 'view' and BOT_UA.search(self.headers.get('User-Agent') or ''):
                 name = 'view_bot'
-            track(name, visit)
+            if event_allowed(self.client_ip()):
+                track(name, visit)
             return self.reply(204, {})
-        xff = (self.headers.get('X-Forwarded-For') or '').split(',')[-1].strip()
-        self.reply(*book(data, xff or self.client_address[0]))
+        self.reply(*book(data, self.client_ip()))
+
+    def client_ip(self):
+        # Caddy перезаписывает X-Forwarded-For, клиент его не подделает (пока перед Caddy нет CDN)
+        ip = (self.headers.get('X-Forwarded-For') or '').split(',')[-1].strip() or self.client_address[0]
+        try:
+            a = ipaddress.ip_address(ip)
+        except ValueError:
+            return ip
+        return str(ipaddress.ip_network(f'{a}/64', strict=False)) if a.version == 6 else ip
 
     def log_request(self, code='-', size='-'):
         log(f'{self.command} {urllib.parse.urlsplit(self.path).path} {code}')  # без IP и параметров
@@ -687,6 +735,9 @@ def morning(stats_day=None):
         # личные данные: стираем у заявок, что уже в календаре (старые записи) или чья дата прошла
         con.execute('UPDATE bookings SET name = NULL, car = NULL, problem = NULL, phone = NULL '
                     'WHERE name IS NOT NULL AND (in_calendar = 1 OR date < ?)', (today.isoformat(),))
+        # хеши телефона и IP нужны только для суточного лимита
+        con.execute('UPDATE bookings SET ip = NULL, phone = NULL WHERE in_calendar = 1 AND created < ?',
+                    (utc_stamp(datetime.now(timezone.utc) - timedelta(days=2)),))
         con.execute('DELETE FROM events WHERE day < ?', ((today - timedelta(days=EVENTS_KEEP_DAYS)).isoformat(),))
         yday = stats_day
         stats = dict(con.execute('SELECT name, COUNT(*) FROM events WHERE day = ? GROUP BY name', (yday.isoformat(),)))
