@@ -185,6 +185,8 @@
   .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
   .hours { margin-top: 20px; font-size: 15px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
   .hours .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .h1-sub a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .h1-sub a:hover { text-decoration-thickness: 2px; }
   .ratings { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 18px; }
   .rating { font-size: 15px; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
   .rating b { color: var(--ink); }
@@ -559,7 +561,7 @@
 <section class="hero">
   <div class="wrap">
     <div>
-      <h1>Ремонт, шиномонтаж и&nbsp;автоэлектрика <em>в&nbsp;одном боксе</em><span class="h1-sub">Автосервис в Новокузнецке, Кузнецкое шоссе, 1а к5</span></h1>
+      <h1>Ремонт, шиномонтаж и&nbsp;автоэлектрика <em>в&nbsp;одном боксе</em><span class="h1-sub">Автосервис в Новокузнецке, <a href="https://2gis.ru/novokuznetsk/firm/70000001081874571" target="_blank" rel="noopener">Кузнецкое шоссе, 1а к5</a></span></h1>
       <p class="lead">Здесь работают СТО «Чип и Дейл» и автоэлектрик «Автовольт 24». Сначала находим причину и называем цену, ремонтируем после вашего согласия. Если проблема окажется не в электрике, машину не нужно перегонять в другой сервис.</p>
       <div class="hero-actions">
         <a href="#booking" class="btn btn-primary">Записаться</a>
@@ -590,7 +592,7 @@
         <img src="photos/work-13.jpg" alt="Audi A4 allroad на подъёмнике" width="800" height="1067" loading="lazy">
         <img src="photos/work-17.jpg" alt="Volkswagen Touareg в боксе с открытыми дверями" width="800" height="1066" loading="lazy">
       </div>
-      <div class="ticks" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="ticks" aria-hidden="true"></div>
       <button type="button" class="slide-nav prev" aria-label="Предыдущее фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button type="button" class="slide-nav next" aria-label="Следующее фото"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
@@ -1056,7 +1058,10 @@
     box.parentNode.addEventListener('mouseleave', () => hold(false));
     box.parentNode.addEventListener('focusin', () => hold(true));
     box.parentNode.addEventListener('focusout', e => { if (!box.parentNode.contains(e.relatedTarget)) hold(false); });
-    const ticks = [...document.querySelectorAll('.ticks span')];
+    const tickBox = box.parentNode.querySelector('.ticks');
+    tickBox.innerHTML = '<span></span>'.repeat(n);  // по полоске на каждое фото
+    const ticks = [...tickBox.children];
+    ticks[0].classList.add('on');
     box.addEventListener('scroll', () => ticks.forEach((t, i) => t.classList.toggle('on', i === cur())), { passive: true });
     start();
 
