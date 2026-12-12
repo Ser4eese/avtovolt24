@@ -210,7 +210,7 @@ with app.closing(app.db()) as con, con:
     con.execute("INSERT INTO bookings(created, date, time, uid, in_calendar) VALUES('2000-01-01T00:00:00', '2000-01-02', '11:00', 'old2', 0)")
 app.morning()
 assert DELETED == ['old1'], DELETED
-assert 'записей' in HTML[-2] and '<script' not in HTML[-2]  # из календаря удаляем только наши события, которые туда попали
+assert 'записей' in HTML[-2] and 'Что нажимали' in HTML[-2] and 'Услуги' in HTML[-2] and '<script' not in HTML[-2]  # из календаря удаляем только наши события, которые туда попали
 (to1, subj1, text1), (to2, subj2, text2) = MAIL[-2:]
 assert to1 == 'master@x' and 'не попали в календарь' in text1 and '9000000004' in text1 and subj1.startswith('⚠')
 assert to2 == 'me@x' and 'Удалено старых заявок: 2' in text2 and '+7' not in text2

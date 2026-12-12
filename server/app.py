@@ -398,7 +398,7 @@ def ip_hash(con, ip):
 SERVICES = {'svc_engine': 'ДВС', 'svc_transmission': 'Трансмиссия', 'svc_suspension': 'Ходовая',
             'svc_alignment': 'Сход-развал', 'svc_parts': 'Запчасти', 'svc_ac': 'Кондиционер', 'svc_units': 'Навесное',
             'svc_cooling': 'Охлаждение', 'svc_brakes': 'Тормоза', 'svc_exhaust': 'Выхлоп',
-            'svc_diag': 'Диагностика и автоэлектрика', 'svc_install': 'Установка доп. оборудования'}  # последние две убраны с сайта, оставлены для прошлой статистики
+            'svc_diag': 'Компьютерная диагностика и автоэлектрика', 'svc_install': 'Установка доп. оборудования'}  # последние две убраны с сайта, оставлены для прошлой статистики
 PAGE_EVENTS = {'view', 'view_bot', 'call', 'booking_seen', 'form_start', 'f_name', 'f_phone', 'f_day',
                'f_consent', 'submit', 'submit_invalid', 'sent', 'send_error',
                'cta_hero', 'cta_bar', 'cta_ask', 'msg_max', 'msg_wa', 'gis',
@@ -454,7 +454,7 @@ def funnel(stats, day):
             f'  Посетителей: {g("view", 0)} (зашли через автовольт24.рф {g("host_avtovolt", 0)}'
             f' · chip-dale.online {g("host_chipdale", 0)})',
             f'  Нажали на номер телефона: {g("call", 0)}',
-            f'  Нажали «Записаться»: первый экран {g("cta_hero", 0)} · нижняя панель {g("cta_bar", 0)}'
+            f'  Нажали «Записаться»: первый экран {g("cta_hero", 0)} · нижняя панель или кнопка справа {g("cta_bar", 0)}'
             f' · «Связаться с мастером» {g("cta_ask", 0)}',
             f'  Написали: MAX {g("msg_max", 0)} · WhatsApp {g("msg_wa", 0)} · открыли 2ГИС {g("gis", 0)}',
             '  Услуги: ' + (' · '.join(f'{t} {g(k)}' for k, t in sorted(SERVICES.items(), key=lambda kv: -g(kv[0], 0)) if g(k))
@@ -732,6 +732,14 @@ def morning(stats_day=None):
                                                         for d, t, s_, n, p_ in lost], 'Если уже внесли вручную, не обращайте внимания')
     extra += f'<div style="margin-top:20px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B7684">Сайт за {fmt_day(yday)}</div>'
     extra += mail_tiles([(g('view', 0), 'посетителей'), (g('call', 0), 'нажали на номер'), (new, 'заявок')])
+    extra += mail_section('Что нажимали', [
+        ('Зашли через автовольт24.рф / chip-dale.online', f"{g('host_avtovolt', 0)} / {g('host_chipdale', 0)}"),
+        ('«Записаться» на первом экране', g('cta_hero', 0)),
+        ('«Записаться» в нижней панели или кнопке справа', g('cta_bar', 0)),
+        ('«Связаться с мастером»', g('cta_ask', 0)),
+        ('Написали в MAX / WhatsApp', f"{g('msg_max', 0)} / {g('msg_wa', 0)}"), ('Открыли 2ГИС', g('gis', 0))])
+    extra += mail_section('Услуги', [(t, g(k)) for k, t in sorted(SERVICES.items(), key=lambda kv: -g(kv[0], 0)) if g(k)]
+                          or [('Никто не нажимал', '')])
     extra += mail_section('Как шли к записи', [
         ('Долистали до записи', g('booking_seen', 0)), ('Начали заполнять форму', g('form_start', 0)),
         ('Заполнили имя / телефон', f"{g('f_name', 0)} / {g('f_phone', 0)}"),
