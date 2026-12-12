@@ -34,7 +34,7 @@
       "name": "Автовольт 24",
       "description": "Автоэлектрик в Новокузнецке: диагностика и ремонт автоэлектрики в боксе, выезд, если машина не на ходу, установка сигнализаций, камер, парктроников, прошивка блоков и привязка ключей.",
       "url": "https://xn--24-6kcia8ctb7ae3i.xn--p1ai/",
-      "logo": "https://xn--24-6kcia8ctb7ae3i.xn--p1ai/brand/logo/symbol-512.png",
+      "logo": "https://xn--24-6kcia8ctb7ae3i.xn--p1ai/icons/apple-touch-icon.png",
       "image": "https://xn--24-6kcia8ctb7ae3i.xn--p1ai/og.png",
       "telephone": "+7-933-194-77-10",
       "currenciesAccepted": "RUB",
@@ -138,6 +138,8 @@
     transition: background-color .15s, border-color .15s, color .15s;
   }
   .btn-primary { background: var(--blue); color: #fff; }
+  .call-short { display: none; }
+  @media (max-width: 860px) { .call-short { display: inline; } .call-full { display: none; } }
   .btn-primary:hover { background: var(--blue-dark); }
   .btn-ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
   .btn-ghost:hover { background: var(--ink); color: #fff; }
@@ -375,7 +377,7 @@
       <h1>Знаю, где искать причину.<br>Знаю, как её устранить<span class="h1-sub">Автоэлектрик в Новокузнецке</span></h1>
       <p class="lead">Диагностика и ремонт автоэлектрики в боксе. Называю цену до начала работ и чиню, когда вы согласны. Если машина не может доехать, приеду сам.</p>
       <div class="hero-actions">
-        <a href="tel:+79331947710" class="btn btn-primary"><svg class="icon"><use href="#i-phone"/></svg>Позвонить</a>
+        <a href="tel:+79331947710" class="btn btn-primary"><svg class="icon"><use href="#i-phone"/></svg><span class="call-short">Позвонить</span><span class="call-full">+7 (933) 194-77-10</span></a>
         <a href="#booking" class="btn btn-ghost">Записаться</a>
       </div>
       <p class="hours"><span class="dot" aria-hidden="true"></span>Ежедневно с 9:00 до 20:00, без выходных</p>
@@ -441,7 +443,7 @@
     <article class="svc wide">
       <span class="kicker">Диагностика автоэлектрики</span>
       <h3>Найду причину, а не просто «сотру ошибку»</h3>
-      <p>Подключу профессиональный сканер, проверю проводку, датчики и блоки управления. Вы получите точный диагноз и смету на ремонт. Никаких «давайте поменяем всё подряд» — только то, что действительно сломано.</p>
+      <p>Подключу сканер, проверю проводку, датчики и блоки управления. Вы получите точный диагноз и смету на ремонт. Менять предложу только то, что действительно сломано.</p>
       <p class="gain"><svg class="icon"><use href="#i-check"/></svg>Не платите за ненужные запчасти и точно знаете причину поломки</p>
       <button type="button" class="svc-book" data-service="Диагностика">Записаться →</button>
     </article>
@@ -462,7 +464,7 @@
     <article class="svc">
       <span class="kicker">Дополнительное оборудование</span>
       <h3>Установлю так, чтобы работало годами</h3>
-      <p>Сигнализации с автозапуском, камеры заднего вида, парктроники, дополнительный свет. Подключаю по заводским схемам, с защитой проводки и аккуратной укладкой. Никаких скруток и изоленты — только надёжные соединения.</p>
+      <p>Сигнализации с автозапуском, камеры заднего вида, парктроники, дополнительный свет. Подключаю по заводским схемам, с защитой проводки и аккуратной укладкой, без скруток и изоленты.</p>
       <p class="gain"><svg class="icon"><use href="#i-check"/></svg>Оборудование работает надёжно и долго</p>
       <button type="button" class="svc-book" data-service="Сигнализация">Записаться →</button>
     </article>
@@ -595,7 +597,8 @@
       </div>
 
       <div class="submit-row">
-        <button type="submit" class="btn btn-primary" id="submitBtn"><span class="spinner" aria-hidden="true"></span><span class="btn-label">Отправить заявку</span></button>
+        <button type="submit" class="btn btn-primary" id="submitBtn"><span class="spinner" aria-hidden="true"></span><span class="btn-label">Записаться</span></button>
+        <p class="hint">Перезвоню в течение часа в рабочее время, чтобы подтвердить запись</p>
       </div>
 
       <div class="status status-ok" id="success" role="status">
@@ -882,7 +885,7 @@
       errorBox.scrollIntoView({ block: 'center' });
     } finally {
       btn.classList.remove('is-loading');
-      btnLabel.textContent = 'Отправить заявку';
+      btnLabel.textContent = 'Записаться';
     }
   });
 </script>
