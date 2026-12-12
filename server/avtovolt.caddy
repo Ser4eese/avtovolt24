@@ -28,6 +28,8 @@ __DOMAIN__ {
 		root * /var/www/avtovolt
 		@static path /photos/* /fonts/* /icons/* /brand/*
 		header @static Cache-Control "public, max-age=604800"
+		@page path / *.html *.txt *.xml
+		header @page Cache-Control "no-cache"
 		file_server
 	}
 }

@@ -1053,7 +1053,7 @@
     } catch (err) {
       track('send_error');
       document.getElementById('error-text').textContent =
-        err.message === 'limit' ? 'С этого номера сегодня уже были заявки. Если нужно ещё, позвоните.'
+        err.message === 'limit' ? 'Сегодня с этого номера или устройства уже были 2 заявки. Если нужно ещё, позвоните.'
         : err.message === 'server' ? 'Заявка не отправилась. Позвоните, запишу по телефону.'
         : 'Проверьте интернет и попробуйте ещё раз.';
       errorBox.classList.add('show');
